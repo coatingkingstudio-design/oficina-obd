@@ -119,7 +119,7 @@
     const aviso = $("notice");
     $("dashConnHint").textContent = aviso && !aviso.hidden && aviso.textContent ? aviso.textContent
       : ligado ? "Toque em Ligar painel para ver os dados ao vivo."
-      : tipo.value === "serial" ? "Pareie o adaptador nas configurações de Bluetooth do telefone, ligue a ignição e toque em Conectar. O Chrome vai mostrar a lista para você escolher."
+      : tipo.value === "serial" ? "Bluetooth: pareie o adaptador nas configurações do telefone. Cabo USB: ligue no computador. Com a ignição ligada, toque em Conectar e escolha o adaptador na lista do Chrome."
       : "Não pareie nas configurações. Ligue a ignição, toque em Conectar e escolha o adaptador na lista do Chrome.";
     $("dashConnectBox").dataset.on = String(ligado);
   }

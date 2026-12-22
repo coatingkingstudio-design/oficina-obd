@@ -57,7 +57,7 @@
         <div class="hero-content"><p class="eyebrow" id="vehicleDetail"></p><h1 id="vehicleName"></h1><p id="vehicleNote"></p></div>
         <div class="hero-actions">
           <button class="primary" id="connect">Conectar adaptador</button>
-          <label class="baud">Conexão <select id="transport"><option value="serial">Bluetooth pareado / USB</option><option value="ble">Bluetooth BLE (sem parear)</option></select></label>
+          <label class="baud">Conexão <select id="transport"><option value="serial">Bluetooth pareado ou cabo USB</option><option value="ble">Bluetooth BLE (sem parear)</option></select></label>
           <label class="baud" id="baudField">Serial <select id="baud"><option>38400</option><option>115200</option><option>9600</option><option>57600</option></select> baud</label>
           <button class="ghost" id="demo">Carregar simulação</button>
         </div>
@@ -124,7 +124,7 @@
           <span id="dashConnHint">Escolha como o adaptador se conecta e toque em Conectar.</span>
         </div>
         <label>Tipo<select id="dashTransport">
-          <option value="serial">Bluetooth pareado no telefone</option>
+          <option value="serial">Bluetooth pareado ou cabo USB</option>
           <option value="ble">Bluetooth BLE (sem parear)</option>
         </select></label>
         <button class="primary" id="dashConnect">Conectar adaptador</button>
