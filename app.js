@@ -314,8 +314,10 @@ function ambientTick() {
 
 function faultSummary(data) {
   if (!data) return ["Sem leitura."];
-  return [["Armazenados", data.stored], ["Pendentes", data.pending]].map(([key, values]) =>
+  const linhas = [["Armazenados", data.stored], ["Pendentes", data.pending]].map(([key, values]) =>
     key + " · " + (values ? values.join(", ") || "Nenhum informado" : "Sem resposta válida"));
+  const codigos = [...new Set([...(data.stored || []), ...(data.pending || [])])];
+  return [...linhas, ...codigos.map(code => code + " · " + descreverDtc(code))];
 }
 
 function readinessSummary(data) {
@@ -367,7 +369,8 @@ function limite(promessa, ms, mensagem) {
   return Promise.race([promessa, estouro]).finally(() => clearTimeout(timer));
 }
 
-async function connect() {
+async function connect(portaSalva) {
+  if (portaSalva instanceof Event) portaSalva = undefined;   // chamado pelo clique do botão
   const ble = $("transport").value === "ble";
   const emQuadro = window.self !== window.top;
   if (!session && (emQuadro || !(ble ? navigator.bluetooth : navigator.serial))) {
@@ -385,7 +388,7 @@ async function connect() {
       await closeSession();
     } else {
       // Limite de tempo: se a lista do navegador não abrir ou travar, o app não fica preso.
-      const port = await limite(ble ? BleSerialPort.request() : navigator.serial.requestPort(), 60000,
+      const port = portaSalva || await limite(ble ? BleSerialPort.request() : navigator.serial.requestPort(), 60000,
         "A lista de adaptadores não respondeu. Confira se o Bluetooth está ligado e tente de novo.");
       session = new Elm327(port);
       if (ble) port.onDisconnect = async () => {
@@ -394,7 +397,7 @@ async function connect() {
         tell("O adaptador Bluetooth foi desconectado.", true);
         render();
       };
-      await limite(session.open(Number($("baud").value)), 45000,
+      await limite(session.open(Number($("baud").value)), portaSalva ? 15000 : 45000,
         "O adaptador não respondeu. Confira a ignição ligada e se outro aplicativo não está usando o adaptador.");
       current = report("obd", await session.snapshot());
       $("backupVin").value = current.vin || "";
@@ -402,10 +405,12 @@ async function connect() {
       $("verification").textContent = "";
       verifiedBackup = undefined;
       resetLog();
+      try { localStorage.setItem("oficina-obd/conexao", JSON.stringify({ tipo: ble ? "ble" : "serial", id: ble ? port.device?.id : null })); } catch { /* sem memória */ }
     }
   } catch (error) {
     await closeSession().catch(() => {});
-    if (error.name !== "NotFoundError") tell(error.message, true);
+    if (portaSalva) tell("Não reconectei sozinho. Confira a ignição e toque em Conectar adaptador.", true);
+    else if (error.name !== "NotFoundError") tell(error.message, true);
   } finally {
     busy = false;
     render();
@@ -978,4 +983,22 @@ restoreJob(vehicle.value);
 current = simulate();
 if (!navigator.serial && navigator.bluetooth) $("transport").value = "ble";
 render();
+
+// Reconexão automática: se o navegador ainda guarda a permissão do adaptador usado da última vez, conecta sem perguntar.
+(async () => {
+  let ultima;
+  try { ultima = JSON.parse(localStorage.getItem("oficina-obd/conexao")); } catch { return; }
+  if (!ultima || window.self !== window.top) return;
+  $("transport").value = ultima.tipo;
+  $("transport").dispatchEvent(new Event("change"));
+  try {
+    let porta;
+    if (ultima.tipo === "serial" && navigator.serial) [porta] = await navigator.serial.getPorts();
+    else if (ultima.tipo === "ble" && navigator.bluetooth?.getDevices) {
+      const aparelho = (await navigator.bluetooth.getDevices()).find(d => d.id === ultima.id);
+      if (aparelho) porta = new BleSerialPort(aparelho);
+    }
+    if (porta && !session && !busy) { tell("Reconectando ao adaptador da última vez…"); await connect(porta); }
+  } catch { /* fica no modo manual */ }
+})();
 setInterval(ambientTick, 120);

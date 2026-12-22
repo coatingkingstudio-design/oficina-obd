@@ -11,6 +11,7 @@
 <script src="obd.js" defer></script>
 <script src="ble.js" defer></script>
 <script src="pdf.js" defer></script>
+<script src="codigos.js" defer></script>
 <script src="app.js" defer></script>
 <script src="bench.js" defer></script>
 <script src="triage.js" defer></script>
@@ -20,6 +21,7 @@
 <script src="painel.js" defer></script>
 <script src="smog.js" defer></script>
 <script src="backup.js" defer></script>
+<script src="manutencao.js" defer></script>
 <script src="central.js" defer></script>
 </head>
 <body>
@@ -32,6 +34,7 @@
     <button data-page="painel">Painel do carro</button>
     <button data-page="smog">Pronto para o smog?</button>
     <button data-page="desempenho">Desempenho</button>
+    <button data-page="manutencao">Reset de manutenção</button>
     <button data-page="rodagem">Ensaio de rodagem</button>
     <button data-page="recovery">Backup e recuperação</button>
     <button data-page="triagem">Triagem antes do remap</button>
@@ -177,6 +180,15 @@
         <div class="actions"><button class="primary" id="smogCheck" disabled>Verificar agora</button></div>
         <p class="perf-info" id="smogHint"></p>
         <p class="perf-info" id="smogTime"></p>
+      </div>
+    </section>
+    <section id="manutencao" hidden>
+      <h1>Reset de manutenção e óleo</h1>
+      <p class="intro">Passo a passo pelos botões do próprio carro, sem scanner. Faça o reset só depois do serviço feito: zerar o aviso sem trocar o óleo deixa o intervalo errado.</p>
+      <div class="card">
+        <h2 id="manutTitle"></h2>
+        <ol class="manut-steps" id="manutSteps"></ol>
+        <p class="perf-info" id="manutNote"></p>
       </div>
     </section>
     <section id="desempenho" hidden>

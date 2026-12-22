@@ -1,0 +1,107 @@
+// Descrição em português dos códigos de falha OBD-II genéricos (padrão SAE J2012, iguais em todas as marcas).
+// Códigos P1xxx e parte dos P3xxx são do fabricante: o significado muda de marca para marca.
+const DTC_TEXTOS = {
+  P0010: "Atuador do comando de admissão, banco 1: circuito", P0011: "Comando de admissão, banco 1: avanço excessivo ou desempenho",
+  P0012: "Comando de admissão, banco 1: atraso excessivo", P0013: "Atuador do comando de escape, banco 1: circuito",
+  P0014: "Comando de escape, banco 1: avanço excessivo ou desempenho", P0015: "Comando de escape, banco 1: atraso excessivo",
+  P0016: "Sincronismo virabrequim/comando, banco 1 sensor A", P0017: "Sincronismo virabrequim/comando, banco 1 sensor B",
+  P0018: "Sincronismo virabrequim/comando, banco 2 sensor A", P0019: "Sincronismo virabrequim/comando, banco 2 sensor B",
+  P0020: "Atuador do comando de admissão, banco 2: circuito", P0021: "Comando de admissão, banco 2: avanço excessivo ou desempenho",
+  P0022: "Comando de admissão, banco 2: atraso excessivo", P0024: "Comando de escape, banco 2: avanço excessivo ou desempenho",
+  P0030: "Aquecedor da sonda lambda, banco 1 sensor 1: circuito", P0031: "Aquecedor da sonda, banco 1 sensor 1: sinal baixo",
+  P0032: "Aquecedor da sonda, banco 1 sensor 1: sinal alto", P0036: "Aquecedor da sonda lambda, banco 1 sensor 2: circuito",
+  P0037: "Aquecedor da sonda, banco 1 sensor 2: sinal baixo", P0038: "Aquecedor da sonda, banco 1 sensor 2: sinal alto",
+  P0050: "Aquecedor da sonda lambda, banco 2 sensor 1: circuito", P0051: "Aquecedor da sonda, banco 2 sensor 1: sinal baixo",
+  P0052: "Aquecedor da sonda, banco 2 sensor 1: sinal alto", P0056: "Aquecedor da sonda lambda, banco 2 sensor 2: circuito",
+  P0057: "Aquecedor da sonda, banco 2 sensor 2: sinal baixo", P0058: "Aquecedor da sonda, banco 2 sensor 2: sinal alto",
+  P0087: "Pressão de combustível na linha/rampa muito baixa", P0088: "Pressão de combustível na linha/rampa muito alta",
+  P0100: "Sensor de massa de ar (MAF): circuito", P0101: "Sensor de massa de ar (MAF): faixa ou desempenho",
+  P0102: "Sensor de massa de ar (MAF): sinal baixo", P0103: "Sensor de massa de ar (MAF): sinal alto",
+  P0105: "Sensor de pressão do coletor (MAP): circuito", P0106: "Sensor MAP: faixa ou desempenho",
+  P0107: "Sensor MAP: sinal baixo", P0108: "Sensor MAP: sinal alto",
+  P0110: "Sensor de temperatura do ar de admissão: circuito", P0111: "Sensor de temperatura do ar: faixa ou desempenho",
+  P0112: "Sensor de temperatura do ar: sinal baixo", P0113: "Sensor de temperatura do ar: sinal alto",
+  P0115: "Sensor de temperatura do líquido de arrefecimento: circuito", P0116: "Sensor de temperatura do motor: faixa ou desempenho",
+  P0117: "Sensor de temperatura do motor: sinal baixo", P0118: "Sensor de temperatura do motor: sinal alto",
+  P0120: "Sensor de posição da borboleta/pedal A: circuito", P0121: "Sensor da borboleta/pedal A: faixa ou desempenho",
+  P0122: "Sensor da borboleta/pedal A: sinal baixo", P0123: "Sensor da borboleta/pedal A: sinal alto",
+  P0125: "Temperatura do motor insuficiente para controle em malha fechada", P0128: "Termostato: motor não atinge a temperatura de trabalho",
+  P0130: "Sonda lambda, banco 1 sensor 1: circuito", P0131: "Sonda, banco 1 sensor 1: tensão baixa", P0132: "Sonda, banco 1 sensor 1: tensão alta",
+  P0133: "Sonda, banco 1 sensor 1: resposta lenta", P0134: "Sonda, banco 1 sensor 1: sem atividade", P0135: "Aquecedor da sonda, banco 1 sensor 1",
+  P0136: "Sonda lambda, banco 1 sensor 2: circuito", P0137: "Sonda, banco 1 sensor 2: tensão baixa", P0138: "Sonda, banco 1 sensor 2: tensão alta",
+  P0139: "Sonda, banco 1 sensor 2: resposta lenta", P0140: "Sonda, banco 1 sensor 2: sem atividade", P0141: "Aquecedor da sonda, banco 1 sensor 2",
+  P0150: "Sonda lambda, banco 2 sensor 1: circuito", P0151: "Sonda, banco 2 sensor 1: tensão baixa", P0152: "Sonda, banco 2 sensor 1: tensão alta",
+  P0153: "Sonda, banco 2 sensor 1: resposta lenta", P0154: "Sonda, banco 2 sensor 1: sem atividade", P0155: "Aquecedor da sonda, banco 2 sensor 1",
+  P0156: "Sonda lambda, banco 2 sensor 2: circuito", P0157: "Sonda, banco 2 sensor 2: tensão baixa", P0158: "Sonda, banco 2 sensor 2: tensão alta",
+  P0159: "Sonda, banco 2 sensor 2: resposta lenta", P0160: "Sonda, banco 2 sensor 2: sem atividade", P0161: "Aquecedor da sonda, banco 2 sensor 2",
+  P0171: "Mistura pobre, banco 1", P0172: "Mistura rica, banco 1", P0174: "Mistura pobre, banco 2", P0175: "Mistura rica, banco 2",
+  P0190: "Sensor de pressão da rampa de combustível: circuito", P0191: "Sensor de pressão da rampa: faixa ou desempenho",
+  P0192: "Sensor de pressão da rampa: sinal baixo", P0193: "Sensor de pressão da rampa: sinal alto",
+  P0196: "Sensor de temperatura do óleo: faixa ou desempenho", P0197: "Sensor de temperatura do óleo: sinal baixo", P0198: "Sensor de temperatura do óleo: sinal alto",
+  P0217: "Superaquecimento do motor", P0219: "Excesso de rotação do motor",
+  P0220: "Sensor de posição da borboleta/pedal B: circuito", P0221: "Sensor da borboleta/pedal B: faixa ou desempenho",
+  P0222: "Sensor da borboleta/pedal B: sinal baixo", P0223: "Sensor da borboleta/pedal B: sinal alto",
+  P0230: "Bomba de combustível: circuito primário", P0234: "Sobrepressão do turbo/compressor", P0299: "Pressão do turbo/compressor abaixo do esperado",
+  P0300: "Falhas de combustão aleatórias ou em vários cilindros",
+  P0325: "Sensor de detonação 1: circuito", P0327: "Sensor de detonação 1: sinal baixo", P0328: "Sensor de detonação 1: sinal alto",
+  P0330: "Sensor de detonação 2: circuito", P0332: "Sensor de detonação 2: sinal baixo", P0333: "Sensor de detonação 2: sinal alto",
+  P0335: "Sensor de rotação do virabrequim: circuito", P0336: "Sensor de rotação do virabrequim: faixa ou desempenho",
+  P0340: "Sensor de fase do comando, banco 1: circuito", P0341: "Sensor de fase do comando, banco 1: faixa ou desempenho",
+  P0345: "Sensor de fase do comando, banco 2: circuito", P0346: "Sensor de fase do comando, banco 2: faixa ou desempenho",
+  P0400: "Recirculação de gases (EGR): fluxo", P0401: "EGR: fluxo insuficiente", P0402: "EGR: fluxo excessivo",
+  P0410: "Injeção de ar secundário: sistema", P0411: "Injeção de ar secundário: fluxo incorreto",
+  P0420: "Catalisador, banco 1: eficiência abaixo do limite", P0430: "Catalisador, banco 2: eficiência abaixo do limite",
+  P0440: "Sistema de vapores do tanque (EVAP): falha", P0441: "EVAP: fluxo de purga incorreto", P0442: "EVAP: vazamento pequeno",
+  P0443: "EVAP: válvula de purga, circuito", P0444: "EVAP: válvula de purga, circuito aberto", P0445: "EVAP: válvula de purga, curto",
+  P0446: "EVAP: controle de ventilação, circuito", P0447: "EVAP: válvula de ventilação, circuito aberto", P0448: "EVAP: válvula de ventilação, curto",
+  P0450: "EVAP: sensor de pressão, circuito", P0451: "EVAP: sensor de pressão, faixa ou desempenho", P0452: "EVAP: sensor de pressão, sinal baixo",
+  P0453: "EVAP: sensor de pressão, sinal alto", P0455: "EVAP: vazamento grande", P0456: "EVAP: vazamento muito pequeno", P0457: "EVAP: vazamento (tampa do tanque solta ou aberta)",
+  P0460: "Sensor de nível de combustível: circuito", P0461: "Sensor de nível de combustível: faixa ou desempenho",
+  P0462: "Sensor de nível de combustível: sinal baixo", P0463: "Sensor de nível de combustível: sinal alto",
+  P0500: "Sensor de velocidade do veículo", P0505: "Controle de marcha lenta: sistema", P0506: "Marcha lenta abaixo do esperado", P0507: "Marcha lenta acima do esperado",
+  P0520: "Sensor/interruptor de pressão do óleo: circuito", P0521: "Pressão do óleo: faixa ou desempenho", P0524: "Pressão do óleo do motor muito baixa",
+  P0550: "Sensor de pressão da direção hidráulica: circuito", P0560: "Tensão do sistema", P0562: "Tensão do sistema baixa", P0563: "Tensão do sistema alta",
+  P0600: "Comunicação serial da ECU", P0601: "Memória interna da ECU: erro de verificação", P0603: "Memória de adaptação da ECU (KAM)",
+  P0604: "Memória RAM da ECU", P0605: "Memória ROM da ECU", P0606: "Processador da ECU", P0607: "Desempenho do módulo de controle",
+  P0627: "Bomba de combustível: circuito de controle aberto", P0638: "Atuador da borboleta, banco 1: faixa ou desempenho",
+  P0643: "Tensão de referência A dos sensores: alta", P0685: "Relé principal da ECU: circuito aberto",
+  P0700: "Sistema de controle do câmbio (pedido de luz de avaria)", P0705: "Sensor de posição da alavanca do câmbio: circuito",
+  P0710: "Sensor de temperatura do fluido do câmbio: circuito", P0715: "Sensor de rotação de entrada do câmbio", P0720: "Sensor de rotação de saída do câmbio",
+  P0725: "Sinal de rotação do motor para o câmbio", P0730: "Relação de marcha incorreta", P0740: "Embreagem do conversor de torque: circuito",
+  P0741: "Embreagem do conversor de torque: não acopla", P0750: "Solenoide de mudança A", P0755: "Solenoide de mudança B",
+  P0830: "Interruptor do pedal da embreagem A: circuito", P0850: "Interruptor de ponto morto (park/neutral): circuito",
+  P2096: "Correção de mistura pós-catalisador: pobre demais, banco 1", P2097: "Correção pós-catalisador: rica demais, banco 1",
+  P2098: "Correção de mistura pós-catalisador: pobre demais, banco 2", P2099: "Correção pós-catalisador: rica demais, banco 2",
+  P2100: "Motor do atuador da borboleta: circuito aberto", P2101: "Motor do atuador da borboleta: faixa ou desempenho",
+  P2118: "Corrente do motor da borboleta: faixa ou desempenho", P2119: "Corpo de borboleta: faixa ou desempenho",
+  P2122: "Sensor do pedal do acelerador D: sinal baixo", P2123: "Sensor do pedal do acelerador D: sinal alto",
+  P2127: "Sensor do pedal do acelerador E: sinal baixo", P2128: "Sensor do pedal do acelerador E: sinal alto",
+  P2135: "Sensores A/B da borboleta ou do pedal: sinais não conferem", P2138: "Sensores D/E do pedal do acelerador: sinais não conferem",
+  P2177: "Mistura pobre fora da marcha lenta, banco 1", P2178: "Mistura rica fora da marcha lenta, banco 1",
+  P2179: "Mistura pobre fora da marcha lenta, banco 2", P2180: "Mistura rica fora da marcha lenta, banco 2",
+  P2187: "Mistura pobre em marcha lenta, banco 1", P2188: "Mistura rica em marcha lenta, banco 1",
+  P2189: "Mistura pobre em marcha lenta, banco 2", P2190: "Mistura rica em marcha lenta, banco 2",
+  P2195: "Sonda, banco 1 sensor 1: sinal preso em pobre", P2196: "Sonda, banco 1 sensor 1: sinal preso em rico",
+  P2197: "Sonda, banco 2 sensor 1: sinal preso em pobre", P2198: "Sonda, banco 2 sensor 1: sinal preso em rico",
+  P2270: "Sonda, banco 1 sensor 2: sinal preso em pobre", P2271: "Sonda, banco 1 sensor 2: sinal preso em rico",
+  P2272: "Sonda, banco 2 sensor 2: sinal preso em pobre", P2273: "Sonda, banco 2 sensor 2: sinal preso em rico",
+  P2A00: "Sonda, banco 1 sensor 1: faixa ou desempenho", P2A03: "Sonda, banco 2 sensor 1: faixa ou desempenho",
+  U0001: "Rede CAN de alta velocidade: falha de comunicação", U0073: "Rede de comunicação A desligada",
+  U0100: "Sem comunicação com a ECU do motor", U0101: "Sem comunicação com o módulo do câmbio", U0121: "Sem comunicação com o módulo do ABS",
+  U0140: "Sem comunicação com o módulo da carroceria", U0155: "Sem comunicação com o painel de instrumentos"
+};
+
+function descreverDtc(codigo) {
+  const c = String(codigo || "").toUpperCase();
+  if (DTC_TEXTOS[c]) return DTC_TEXTOS[c];
+  let m;
+  if ((m = c.match(/^P03(0[1-9]|1[0-2])$/))) return "Falha de combustão no cilindro " + Number(m[1]);
+  if ((m = c.match(/^P02(0[1-9]|1[0-2])$/))) return "Injetor do cilindro " + Number(m[1]) + ": circuito";
+  if ((m = c.match(/^P03(5[1-9]|6[0-2])$/))) return "Bobina de ignição do cilindro " + (Number(m[1]) - 50) + ": circuito";
+  if (/^P1|^P3[0-3]/.test(c)) return "Código específico do fabricante: consulte a tabela da marca";
+  if (/^P/.test(c)) return "Motor/câmbio: descrição não cadastrada no app";
+  if (/^C/.test(c)) return "Chassi (freios, direção, suspensão): descrição não cadastrada";
+  if (/^B/.test(c)) return "Carroceria (airbag, conforto): descrição não cadastrada";
+  if (/^U/.test(c)) return "Rede de comunicação entre módulos: descrição não cadastrada";
+  return "Código não reconhecido";
+}
