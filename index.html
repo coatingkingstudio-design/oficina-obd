@@ -20,6 +20,7 @@
 <script src="desempenho.js" defer></script>
 <script src="painel.js" defer></script>
 <script src="smog.js" defer></script>
+<script src="scanner.js" defer></script>
 <script src="backup.js" defer></script>
 <script src="manutencao.js" defer></script>
 <script src="central.js" defer></script>
@@ -32,6 +33,7 @@
     <button data-page="diagnostico" aria-current="page">Diagnóstico</button>
     <button data-page="registros">Registros e comparação</button>
     <button data-page="painel">Painel do carro</button>
+    <button data-page="scanner">Scanner completo</button>
     <button data-page="smog">Pronto para o smog?</button>
     <button data-page="desempenho">Desempenho</button>
     <button data-page="manutencao">Reset de manutenção</button>
@@ -169,6 +171,38 @@
         <p class="perf-info" id="backupStatus" role="status"></p>
         <p class="perf-info" id="backupCount"></p>
         <ul class="backup-list" id="backupList"></ul>
+      </div>
+    </section>
+    <section id="scanner" hidden>
+      <h1>Scanner completo</h1>
+      <p class="intro">Tudo o que a ECU informa pelo OBD-II padrão, só leitura. Funciona em qualquer marca.</p>
+      <p class="perf-info" id="scanHint"></p>
+      <div class="card">
+        <h2>Gráfico ao vivo</h2>
+        <div class="scan-pick"><label>Sensor 1<select id="scanA"></select></label><label>Sensor 2<select id="scanB"></select></label>
+          <button class="primary" id="scanChartToggle">Iniciar gráfico</button></div>
+        <p class="scan-now" id="scanNowA">—</p><canvas class="scan-chart" id="scanChartA"></canvas>
+        <p class="scan-now" id="scanNowB">—</p><canvas class="scan-chart" id="scanChartB"></canvas>
+        <p class="perf-info" id="scanChartStatus" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>Todos os sensores</h2>
+        <div class="actions"><button class="primary" id="scanAll">Ler todos os sensores</button></div>
+        <p class="perf-info" id="scanAllStatus" role="status"></p>
+        <div class="scan-scroll"><table class="scan-table"><tbody id="scanAllBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Resultados dos autotestes (modo 06)</h2>
+        <p class="perf-info">Mostra por quanto cada teste de emissões passou. Um teste perto do limite costuma virar código de falha depois.</p>
+        <div class="actions"><button class="primary" id="scanM6">Ler autotestes</button></div>
+        <p class="perf-info" id="scanM6Status" role="status"></p>
+        <div class="scan-scroll"><table class="scan-table"><thead><tr><th>Teste</th><th>Valor</th><th>Limite</th><th>Resultado</th></tr></thead><tbody id="scanM6Body"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Identificadores da ECU</h2>
+        <div class="actions"><button class="primary" id="scanId">Ler identificadores</button></div>
+        <ul class="scan-ids" id="scanIdList"></ul>
+        <p class="perf-info" id="scanIdStatus" role="status"></p>
       </div>
     </section>
     <section id="smog" hidden>

@@ -313,3 +313,17 @@ body.central .primary { background: #5fd39c; color: #06231a; }
 .backup-list li span { flex: 1 1 220px; font-size: 14px; }
 
 .manut-steps { margin: 8px 0 14px; padding-left: 22px; display: grid; gap: 10px; font-size: 16px; }
+
+/* Scanner completo */
+#scanner .card { margin-bottom: 16px; }
+.scan-pick { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 10px; }
+.scan-pick label { display: grid; gap: 4px; font-size: 13px; flex: 1 1 200px; }
+.scan-chart { width: 100%; height: 130px; display: block; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+.scan-now { margin: 6px 0 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scan-scroll { overflow-x: auto; }
+.scan-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.scan-table th, .scan-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.scan-table td:nth-child(2) { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.scan-table tr[data-state="fail"] td { background: #fde0e0; color: #8a1616; }
+.scan-ids { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.scan-ids strong { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
