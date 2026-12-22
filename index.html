@@ -21,6 +21,7 @@
 <script src="painel.js" defer></script>
 <script src="smog.js" defer></script>
 <script src="scanner.js" defer></script>
+<script src="remap.js" defer></script>
 <script src="backup.js" defer></script>
 <script src="manutencao.js" defer></script>
 <script src="central.js" defer></script>
@@ -33,6 +34,7 @@
     <button data-page="diagnostico" aria-current="page">Diagnóstico</button>
     <button data-page="registros">Registros e comparação</button>
     <button data-page="painel">Painel do carro</button>
+    <button data-page="remap">Pacote para o remap</button>
     <button data-page="scanner">Scanner completo</button>
     <button data-page="smog">Pronto para o smog?</button>
     <button data-page="desempenho">Desempenho</button>
@@ -171,6 +173,44 @@
         <p class="perf-info" id="backupStatus" role="status"></p>
         <p class="perf-info" id="backupCount"></p>
         <ul class="backup-list" id="backupList"></ul>
+      </div>
+    </section>
+    <section id="remap" hidden>
+      <h1>Pacote para o remap</h1>
+      <p class="intro">Um botão junta tudo o que o tuner pede antes de mexer no carro e baixa em um arquivo só. Faça com o motor quente, em marcha lenta, carro parado.</p>
+      <div class="card">
+        <h2>1. Ficha do carro</h2>
+        <div class="remap-form">
+          <label>Câmbio<select id="remapGear"><option>Manual 6 marchas</option><option>Automático 6 marchas</option><option>Automático 7 marchas</option><option>Outro</option></select></label>
+          <label>Combustível que você usa<select id="remapFuel"><option>Gasolina 91 octanas</option><option>Gasolina 93 octanas</option><option>Gasolina 87 octanas</option><option>E85 / flex</option><option>Outro</option></select></label>
+          <label>Uso do carro<select id="remapUse"><option>Rua, dia a dia</option><option>Rua e pista</option><option>Só pista</option></select></label>
+          <label>Hodômetro<input id="remapOdo" placeholder="ex.: 99.900 milhas" maxlength="40"></label>
+          <label class="wide">Modificações (admissão, escape, catalisadores, etc.)<textarea id="remapMods" rows="2" maxlength="600" placeholder="ex.: original, ou: escape cat-back, filtro esportivo"></textarea></label>
+          <fieldset class="wide remap-features" id="remapFeatures">
+            <legend>Recursos que você quer pedir ao tuner</legend>
+            <label><input type="checkbox"> Pops &amp; bangs (estouros na desaceleração)</label>
+            <label><input type="checkbox"> Troca de mapas pelo volante</label>
+            <label><input type="checkbox"> Launch control</label>
+            <label><input type="checkbox"> Troca de marcha com pé embaixo (flat-foot shift)</label>
+            <label><input type="checkbox"> Limite de giro mais alto</label>
+            <label><input type="checkbox"> Resposta do acelerador mais direta</label>
+            <label><input type="checkbox"> Modo valet (potência limitada)</label>
+            <p class="perf-info">Aqui você só marca o pedido; quem configura é o tuner, na ferramenta de gravação. Pops &amp; bangs joga combustível no escape: desgasta catalisador e válvulas, e pode reprovar no smog. Em geral é feito só para uso em pista.</p>
+          </fieldset>
+          <label class="wide">O que você quer do remap<textarea id="remapGoal" rows="2" maxlength="600" placeholder="ex.: mais resposta no acelerador e potência com gasolina 91"></textarea></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>2. Montar e baixar</h2>
+        <div class="actions"><button class="primary" id="remapBuild">Montar pacote e baixar</button></div>
+        <ol class="remap-steps" id="remapSteps">
+          <li>Identificação da ECU e saúde do motor</li>
+          <li>Gravação de 30 segundos em marcha lenta</li>
+          <li>Arquivo .zip baixado</li>
+        </ol>
+        <p class="perf-info" id="remapStatus" role="status"></p>
+        <ul class="remap-warn" id="remapWarnings"></ul>
+        <p class="perf-info">O .zip tem três arquivos: <strong>resumo.txt</strong> (para ler), <strong>dados.json</strong> (leitura completa) e <strong>marcha-lenta.csv</strong> (gravação). Contém o VIN; envie só para o tuner. Não contém o mapa da ECU: essa leitura é da ferramenta de gravação.</p>
       </div>
     </section>
     <section id="scanner" hidden>

@@ -327,3 +327,21 @@ body.central .primary { background: #5fd39c; color: #06231a; }
 .scan-table tr[data-state="fail"] td { background: #fde0e0; color: #8a1616; }
 .scan-ids { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
 .scan-ids strong { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+/* Pacote para o remap */
+#remap .card { margin-bottom: 16px; }
+.remap-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.remap-form label { display: grid; gap: 4px; font-size: 13px; }
+.remap-form label.wide { grid-column: 1 / -1; }
+.remap-form textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+.remap-steps { margin: 12px 0; padding-left: 22px; display: grid; gap: 6px; }
+.remap-steps li[data-state="run"] { font-weight: 700; }
+.remap-steps li[data-state="ok"]::after { content: "  ✓ feito"; color: #0d7a55; font-weight: 700; }
+.remap-steps li[data-state="fail"]::after { content: "  ✗ falhou"; color: #a11; font-weight: 700; }
+.remap-warn { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.remap-warn li { padding: 8px 12px; border-radius: 10px; background: #fff1cc; color: #6b4a00; }
+.remap-warn[data-state="ok"] li { background: #dff3e8; color: #0d5a3f; }
+.remap-features { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.remap-features legend { font-size: 13px; padding: 0 6px; }
+.remap-features label { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.remap-features p { grid-column: 1 / -1; margin: 4px 0 0; }
