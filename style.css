@@ -290,3 +290,18 @@ body.central .primary { background: #5fd39c; color: #06231a; }
 .dash-connect label { display: grid; gap: 4px; font-size: 12px; color: #9fb5ab; }
 .dash-connect select { min-height: 48px; padding: 0 10px; border-radius: 10px; background: #0b1210; color: #e9f2ed; border: 1px solid #2f463e; font: inherit; }
 .dash-connect button { min-height: 54px; padding: 0 22px; font-size: 17px; font-weight: 700; border-radius: 12px; }
+
+/* Pré-checagem de smog */
+.smog-verdict { padding: 16px 18px; border-radius: 14px; font-weight: 800; font-size: clamp(17px, 2.6vw, 24px); margin-bottom: 14px; }
+.smog-verdict[data-state="ok"] { background: #dff3e8; color: #0d5a3f; }
+.smog-verdict[data-state="wait"] { background: #fff1cc; color: #6b4a00; }
+.smog-verdict[data-state="fail"] { background: #fde0e0; color: #8a1616; }
+.smog-verdict[data-state="sim"], .smog-verdict[data-state="sem"] { background: #e8ecea; color: #3d4b46; }
+.smog-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.smog-list li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.smog-mark { font-size: 12px; font-weight: 800; text-align: center; padding: 5px 6px; border-radius: 8px; letter-spacing: .03em; }
+.smog-list li[data-state="ok"] .smog-mark { background: #dff3e8; color: #0d5a3f; }
+.smog-list li[data-state="wait"] .smog-mark, .smog-list li[data-state="warn"] .smog-mark { background: #fff1cc; color: #6b4a00; }
+.smog-list li[data-state="fail"] .smog-mark { background: #fde0e0; color: #8a1616; }
+.smog-list strong { display: block; }
+.smog-list div span { color: var(--muted); font-size: 14px; }

@@ -1,8 +1,8 @@
 // Cache do aplicativo para abrir sem internet dentro do carro.
-const VERSAO = "oficina-obd-v1.9";
+const VERSAO = "oficina-obd-v2.0";
 const ARQUIVOS = [
   "./", "index.html", "style.css", "obd.js", "ble.js", "pdf.js", "app.js", "bench.js",
-  "triage.js", "road.js", "garagem.js", "desempenho.js", "painel.js", "central.js", "manifest.webmanifest", "icone.svg"
+  "triage.js", "road.js", "garagem.js", "desempenho.js", "painel.js", "smog.js", "central.js", "manifest.webmanifest", "icone.svg"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

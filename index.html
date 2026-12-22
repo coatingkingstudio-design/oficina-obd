@@ -18,6 +18,7 @@
 <script src="garagem.js" defer></script>
 <script src="desempenho.js" defer></script>
 <script src="painel.js" defer></script>
+<script src="smog.js" defer></script>
 <script src="central.js" defer></script>
 </head>
 <body>
@@ -28,6 +29,7 @@
     <button data-page="diagnostico" aria-current="page">Diagnóstico</button>
     <button data-page="registros">Registros e comparação</button>
     <button data-page="painel">Painel do carro</button>
+    <button data-page="smog">Pronto para o smog?</button>
     <button data-page="desempenho">Desempenho</button>
     <button data-page="rodagem">Ensaio de rodagem</button>
     <button data-page="recovery">Backup e recuperação</button>
@@ -156,6 +158,17 @@
         <button id="dashExport" disabled>Baixar gravação</button>
       </div>
       <p class="dash-help" id="dashHelp" role="status"></p>
+    </section>
+    <section id="smog" hidden>
+      <h1>Pronto para o smog?</h1>
+      <p class="intro">Pré-checagem da inspeção de emissões pelos dados OBD-II do próprio carro. Referência: regra da Califórnia para carros a gasolina de 2000 em diante. Outros estados e anos têm regras diferentes, e a inspeção oficial também faz verificação visual.</p>
+      <div class="smog-verdict" id="smogVerdict" data-state="sim" role="status"></div>
+      <div class="card">
+        <ul class="smog-list" id="smogList"></ul>
+        <div class="actions"><button class="primary" id="smogCheck" disabled>Verificar agora</button></div>
+        <p class="perf-info" id="smogHint"></p>
+        <p class="perf-info" id="smogTime"></p>
+      </div>
     </section>
     <section id="desempenho" hidden>
       <h1>Desempenho</h1>
