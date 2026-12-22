@@ -305,3 +305,9 @@ body.central .primary { background: #5fd39c; color: #06231a; }
 .smog-list li[data-state="fail"] .smog-mark { background: #fde0e0; color: #8a1616; }
 .smog-list strong { display: block; }
 .smog-list div span { color: var(--muted); font-size: 14px; }
+
+/* Backup do carro */
+.backup-card { margin-top: 16px; }
+.backup-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.backup-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.backup-list li span { flex: 1 1 220px; font-size: 14px; }

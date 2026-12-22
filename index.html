@@ -19,6 +19,7 @@
 <script src="desempenho.js" defer></script>
 <script src="painel.js" defer></script>
 <script src="smog.js" defer></script>
+<script src="backup.js" defer></script>
 <script src="central.js" defer></script>
 </head>
 <body>
@@ -158,6 +159,14 @@
         <button id="dashExport" disabled>Baixar gravação</button>
       </div>
       <p class="dash-help" id="dashHelp" role="status"></p>
+      <div class="card backup-card">
+        <h2>Backup do carro</h2>
+        <p class="perf-info">Um toque salva a leitura completa: parâmetros, códigos de falha, monitores, quadro congelado, VIN e calibração informados pela ECU. O arquivo vai para a pasta Downloads e uma cópia fica neste aparelho. É um registro de diagnóstico, não uma cópia do mapa da ECU.</p>
+        <div class="actions"><button class="primary" id="backupSave">Salvar backup agora</button></div>
+        <p class="perf-info" id="backupStatus" role="status"></p>
+        <p class="perf-info" id="backupCount"></p>
+        <ul class="backup-list" id="backupList"></ul>
+      </div>
     </section>
     <section id="smog" hidden>
       <h1>Pronto para o smog?</h1>
