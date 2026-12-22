@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const CHAVE = "oficina-obd/backups-v1";
   const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { return []; } };
-  const nome = (b) => "backup-" + b.vehicle + "-" + b.time.slice(0, 19).replaceAll(":", "-") + ".json";
+  const nome = (b) => "backup-" + (b.original ? "ORIGINAL-" : "") + b.vehicle + "-" + b.time.slice(0, 19).replaceAll(":", "-") + ".json";
 
   function lista() {
     const itens = ler();
@@ -14,13 +14,14 @@
       const li = document.createElement("li");
       const txt = document.createElement("span");
       const cods = (b.stored || []).length;
-      txt.textContent = new Date(b.time).toLocaleString("pt-BR") + " · " + (b.vehicle === "z" ? "370Z" : b.vehicle === "bmw" ? "BMW" : b.vehicle) +
+      txt.textContent = (b.original ? "ORIGINAL · " : "") + new Date(b.time).toLocaleString("pt-BR") + " · " + (b.vehicle === "z" ? "370Z" : b.vehicle === "bmw" ? "BMW" : b.vehicle) +
         " · " + (cods ? cods + " código(s)" : "sem códigos");
       const baixar = document.createElement("button"); baixar.textContent = "Baixar";
       baixar.addEventListener("click", () => downloadJson(nome(b), b));
       const apagar = document.createElement("button"); apagar.textContent = "Apagar";
       apagar.addEventListener("click", () => {
-        if (!confirm("Apagar este backup do aparelho? O arquivo já baixado continua na pasta Downloads.")) return;
+        if (!confirm(b.original ? "Este é o registro ORIGINAL do carro. Apagar mesmo assim? Confira antes se o arquivo está salvo em outro lugar."
+          : "Apagar este backup do aparelho? O arquivo já baixado continua na pasta Downloads.")) return;
         const novo = ler(); novo.splice(i, 1); localStorage.setItem(CHAVE, JSON.stringify(novo)); lista();
       });
       li.append(txt, baixar, apagar);
@@ -49,9 +50,15 @@
       current = report("obd", { ...leitura, freezeFrame: quadro });
       const b = { ...current, type: "oficina-obd-backup", permanent: perm,
         sinceClear: { km: dist ? dist[0] * 256 + dist[1] : null, warmups: aq ? aq[0] : null } };
-      downloadJson(nome(b), b);
+      const antes = ler();
+      // O primeiro backup de cada carro vira o registro ORIGINAL e nunca é descartado pela fila.
+      b.original = !antes.some((x) => x.original && x.vehicle === b.vehicle && (x.vin || "") === (b.vin || ""));
+      const todos = [b, ...antes];
+      const manter = [...todos.filter((x) => x.original), ...todos.filter((x) => !x.original).slice(0, 20)]
+        .sort((x, y) => y.time.localeCompare(x.time));
       let guardado = true;
-      try { localStorage.setItem(CHAVE, JSON.stringify([b, ...ler()].slice(0, 20))); } catch { guardado = false; }
+      try { localStorage.setItem(CHAVE, JSON.stringify(manter)); } catch { guardado = false; }
+      downloadJson(nome(b), b);
       aviso.textContent = "Backup salvo: " + nome(b) + " (pasta Downloads)" + (guardado ? " e guardado neste aparelho." : ". Não coube na memória do aparelho; o arquivo baixado é a cópia.");
     } catch (e) {
       aviso.textContent = "Não deu para ler o carro: " + (e.message || "falha de comunicação") + " Nada foi salvo.";
