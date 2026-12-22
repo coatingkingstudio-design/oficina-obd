@@ -1,0 +1,15 @@
+{
+  "name": "Oficina OBD",
+  "short_name": "Oficina OBD",
+  "description": "Diagnóstico OBD-II de bancada e na central do carro",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#142622",
+  "theme_color": "#142622",
+  "icons": [
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

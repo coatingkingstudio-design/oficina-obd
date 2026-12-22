@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oficina OBD — Diagnóstico de bancada</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg">
+<meta name="theme-color" content="#142622">
+<link rel="stylesheet" href="style.css">
+<script src="obd.js" defer></script>
+<script src="ble.js" defer></script>
+<script src="pdf.js" defer></script>
+<script src="app.js" defer></script>
+<script src="bench.js" defer></script>
+<script src="triage.js" defer></script>
+<script src="road.js" defer></script>
+<script src="garagem.js" defer></script>
+<script src="desempenho.js" defer></script>
+<script src="painel.js" defer></script>
+<script src="central.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span><div>Oficina OBD<small>Diagnóstico de bancada</small></div></div>
+  <nav aria-label="Seções">
+    <button data-page="diagnostico" aria-current="page">Diagnóstico</button>
+    <button data-page="registros">Registros e comparação</button>
+    <button data-page="painel">Painel do carro</button>
+    <button data-page="desempenho">Desempenho</button>
+    <button data-page="rodagem">Ensaio de rodagem</button>
+    <button data-page="recovery">Backup e recuperação</button>
+    <button data-page="triagem">Triagem antes do remap</button>
+    <button data-page="programacao">Programação</button>
+    <button data-page="bancada">Bancada virtual</button>
+    <button data-page="ferramentas">Ferramentas por veículo</button>
+  </nav>
+  <div class="sidebar-note"><span></span> Diagnóstico OBD-II</div>
+</aside>
+<main>
+  <header class="topbar">
+    <label>Veículo da sessão<select id="vehicle">
+      <optgroup label="Projetos"><option value="bmw">BMW 335i E90 · Automático</option><option value="z" selected>Nissan 370Z 2017 · Manual</option></optgroup>
+      <optgroup label="Diagnóstico genérico">
+        <option value="bmw-geral">BMW</option><option value="nissan">Nissan</option><option value="audi">Audi</option>
+        <option value="ford">Ford</option><option value="toyota">Toyota</option><option value="mercedes">Mercedes-Benz</option>
+      </optgroup>
+    </select></label>
+    <button id="centralToggle" class="central-toggle" aria-pressed="false">Modo central</button>
+    <span class="badge" id="status">Simulação</span>
+  </header>
+  <div class="content">
+    <p id="notice" role="status" hidden></p>
+    <section id="diagnostico">
+      <div class="hero">
+        <div class="hero-content"><p class="eyebrow" id="vehicleDetail"></p><h1 id="vehicleName"></h1><p id="vehicleNote"></p></div>
+        <div class="hero-actions">
+          <button class="primary" id="connect">Conectar adaptador</button>
+          <label class="baud">Conexão <select id="transport"><option value="serial">Bluetooth pareado / USB</option><option value="ble">Bluetooth BLE (sem parear)</option></select></label>
+          <label class="baud" id="baudField">Serial <select id="baud"><option>38400</option><option>115200</option><option>9600</option><option>57600</option></select> baud</label>
+          <button class="ghost" id="demo">Carregar simulação</button>
+        </div>
+      </div>
+      <div class="section-head">
+        <div><h2>Telemetria do motor</h2><p id="sampleInfo"></p></div>
+        <div class="actions"><button id="sample">Atualizar leitura</button><button id="live" aria-pressed="false">Iniciar painel ao vivo</button><button id="save">Salvar JSON</button><button class="primary" id="savePdf">Baixar PDF</button></div>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <div class="detail-grid">
+        <article class="card"><h2>Identificação</h2><dl id="identity"></dl></article>
+        <article class="card"><h2>Códigos de falha</h2><div id="faults"></div><div class="actions fault-actions"><button id="freeze">Ler freeze frame</button><button id="clearDtc" class="danger">Apagar falhas OBD-II</button></div></article>
+        <article class="card"><h2>Monitores de prontidão</h2><div id="readiness"></div></article>
+        <article class="card"><h2>Freeze frame</h2><div id="freezeData"></div></article>
+      </div>
+      <dialog id="clearDialog" aria-labelledby="clearTitle">
+        <form method="dialog">
+          <h2 id="clearTitle">Apagar falhas OBD-II?</h2>
+          <p>O comando pode apagar códigos, freeze frame e resultados de testes, além de reiniciar os monitores de prontidão. Salve o diagnóstico antes se precisar do histórico.</p>
+          <div class="actions"><button value="cancel" autofocus>Cancelar</button><button value="clear" class="danger">Confirmar apagamento</button></div>
+        </form>
+      </dialog>
+    </section>
+    <section id="registros" hidden>
+      <h1>Registros e comparação</h1>
+      <p class="intro">Grave pedal e borboleta em sequência. Compare arquivos de diagnóstico feitos em condições equivalentes.</p>
+      <article class="card panel">
+        <h2>Ficha do serviço</h2>
+        <div class="form-grid job-fields">
+          <label>Ordem de serviço / referência<input id="jobId" maxlength="80"></label>
+          <label>Modelo, ano, motor e câmbio<input id="jobModel" maxlength="120"></label>
+          <label>Uso previsto<select id="jobUse"><option value="">Selecione</option><option>Trabalho</option><option>Pista</option><option>Off-road</option><option>Misto</option></select></label>
+          <label>Combustível e modificações<input id="jobSetup" maxlength="180"></label>
+          <label class="wide">Condições da medição<input id="jobConditions" maxlength="220" placeholder="Marcha, temperatura, trajeto ou dinamômetro"></label>
+        </div>
+      </article>
+      <article class="card panel">
+        <h2>Log de resposta do motor</h2>
+        <p>O CSV registra o instante da resposta de cada PID. A consulta é sequencial e inclui o tempo de comunicação OBD-II.</p>
+        <div class="actions"><button class="primary" id="logStart">Iniciar gravação</button><button id="logStop" disabled>Parar gravação</button><button id="logExport" disabled>Baixar CSV</button></div>
+        <p id="logCount" class="muted" aria-live="polite">0 leituras</p>
+        <div id="chart" hidden>
+          <div class="chart-key"><span>Pedal</span><span>Borboleta</span><span id="rpmLegend">Rotação (escala à direita)</span></div>
+          <canvas id="logPlot" aria-label="Gráfico de pedal, borboleta e rotação no tempo" role="img"></canvas>
+        </div>
+      </article>
+      <article class="card panel">
+        <h2>Comparar diagnósticos</h2>
+        <form id="compareForm">
+          <div class="form-grid"><label>Referência (JSON)<input id="before" type="file" accept=".json,application/json" required></label><label>Depois (JSON)<input id="after" type="file" accept=".json,application/json" required></label></div>
+          <button type="submit">Comparar</button>
+        </form>
+        <div id="comparison" aria-live="polite"></div>
+      </article>
+    </section>
+    <section id="painel" hidden>
+      <div class="dash-status">
+        <span class="dash-live" id="dashLive" data-state="off">PARADO · toque em Ligar painel</span>
+        <span class="dash-rec" id="dashRec" hidden></span>
+      </div>
+      <div class="dash-connect" id="dashConnectBox">
+        <div>
+          <strong id="dashConnState">Adaptador desconectado</strong>
+          <span id="dashConnHint">Escolha como o adaptador se conecta e toque em Conectar.</span>
+        </div>
+        <label>Tipo<select id="dashTransport">
+          <option value="serial">Bluetooth pareado no telefone</option>
+          <option value="ble">Bluetooth BLE (sem parear)</option>
+        </select></label>
+        <button class="primary" id="dashConnect">Conectar adaptador</button>
+      </div>
+      <div class="dash">
+        <div class="dash-gauge">
+          <svg id="dashRpmSvg" viewBox="0 0 200 170" role="img" aria-label="Conta-giros"></svg>
+          <div class="dash-read"><strong id="dashRpm">0</strong><span>rpm</span></div>
+        </div>
+        <div class="dash-center">
+          <span class="dash-label">Marcha estimada</span>
+          <strong id="dashGear">N</strong>
+        </div>
+        <div class="dash-gauge">
+          <svg id="dashSpeedSvg" viewBox="0 0 200 170" role="img" aria-label="Velocímetro"></svg>
+          <div class="dash-read"><strong id="dashSpeed">0</strong><span>km/h · <span id="dashMph">0 mph</span></span></div>
+        </div>
+      </div>
+      <div class="dash-tiles">
+        <div><span>Temperatura do motor</span><strong><span id="dashCoolant">—</span> °C</strong></div>
+        <div><span>Ar da admissão</span><strong><span id="dashIntake">—</span> °C</strong></div>
+        <div><span>Acelerador</span><strong><span id="dashPedal">—</span> %</strong></div>
+        <div><span>Carga do motor</span><strong><span id="dashLoad">—</span> %</strong></div>
+        <div><span>Bateria</span><strong><span id="dashVolt">—</span> V</strong></div>
+      </div>
+      <div class="dash-actions">
+        <button class="primary" id="dashToggle">Ligar painel</button>
+        <button id="dashRecord" class="dash-record">Gravar</button>
+        <button id="dashExport" disabled>Baixar gravação</button>
+      </div>
+      <p class="dash-help" id="dashHelp" role="status"></p>
+    </section>
+    <section id="desempenho" hidden>
+      <h1>Desempenho</h1>
+      <p class="intro">Velocidade por GPS, tempos de arrancada e velocidade máxima. A tela só mede; use em pista ou local fechado e consulte os números com o carro parado.</p>
+      <div class="perf-grid">
+        <div class="card perf-main">
+          <p class="eyebrow" id="perfSource">Fonte: nenhuma</p>
+          <div class="perf-speed"><strong id="perfSpeed">0</strong><span>km/h</span></div>
+          <p class="perf-sub" id="perfSpeedMph">0 mph</p>
+          <p id="perfState">Parado · pronto para medir</p>
+          <div class="perf-actions">
+            <button class="primary" id="perfGps">Iniciar GPS</button>
+            <button id="perfObd">Usar velocidade do OBD</button>
+            <button id="perfSim">Simular arrancada</button>
+          </div>
+          <p class="perf-info" id="perfInfo" role="status">O GPS exige o app aberto por HTTPS e permissão de localização.</p>
+        </div>
+        <div class="card">
+          <h2>Tempos</h2>
+          <table class="perf-table"><thead><tr><th scope="col">Marca</th><th scope="col">Esta arrancada</th><th scope="col">Melhor (medido)</th></tr></thead><tbody>
+            <tr><th scope="row">0–60 mph</th><td id="perf-t60">—</td><td id="perf-t60-best">—</td></tr>
+            <tr><th scope="row">0–100 km/h</th><td id="perf-t100">—</td><td id="perf-t100-best">—</td></tr>
+            <tr><th scope="row">0–160 km/h</th><td id="perf-t160">—</td><td id="perf-t160-best">—</td></tr>
+            <tr><th scope="row">Velocidade máxima</th><td id="perfTop">0 km/h · 0 mph</td><td id="perfTopBest">—</td></tr>
+          </tbody></table>
+          <h2 class="spaced-h3">Potência estimada</h2>
+          <table class="perf-table"><tbody>
+            <tr><th scope="row">Potência na roda agora</th><td><span id="perfWhp">0</span> whp</td></tr>
+            <tr><th scope="row">Pico na roda (esta arrancada)</th><td id="perfPeakWhp">—</td></tr>
+            <tr><th scope="row">Pico estimado no motor</th><td id="perfPeakHp">—</td></tr>
+            <tr><th scope="row">Aceleração máxima</th><td id="perfPeakG">—</td></tr>
+            <tr><th scope="row">Melhor pico na roda (medido)</th><td id="perfWhpBest">—</td></tr>
+          </tbody></table>
+          <div class="perf-inputs">
+            <label>Peso total com motorista (kg)<input id="perfMass" type="number" min="500" max="4000" step="10"></label>
+            <label>Perda na transmissão (%)<input id="perfLoss" type="number" min="0" max="40" step="1" value="15"></label>
+          </div>
+          <p class="perf-info">Estimativa calculada pela aceleração, peso e arrasto do ar; não substitui dinamômetro. Meça em piso plano, sem vento, e compare sempre no mesmo trecho.</p>
+          <p class="perf-info">Os recordes ficam guardados por veículo, só neste aparelho. O OBD lê várias vezes por segundo e dá tempos mais precisos; o GPS de 1 leitura por segundo tem margem de alguns décimos. A velocidade do OBD muda com a medida do pneu: confira com o GPS em velocidade constante.</p>
+          <button id="perfReset">Zerar recordes deste veículo</button>
+        </div>
+      </div>
+    </section>
+    <section id="rodagem" hidden>
+      <h1>Ensaio de rodagem</h1>
+      <p class="intro">Salve a referência antes do remap. Escolha um teto adequado ao local. Use dinamômetro ou pista autorizada para ensaios que excedam o limite da via. Um operador acompanha o painel enquanto outra pessoa dirige.</p>
+      <article class="card panel">
+        <h2>Captura antes ou depois do serviço</h2>
+        <div class="form-grid job-fields">
+          <label>Etapa<select id="roadStage"><option value="antes">Antes do remap</option><option value="depois">Depois do remap</option></select></label>
+          <label>Teto do ensaio (mph)<input id="roadLimit" type="number" min="1" step="1" value="80"></label>
+          <label>Marchas à frente<input id="roadGearCount" type="number" min="1" max="16" step="1" value="6"></label>
+          <label>Condição do trecho<select id="roadPhase"><option value="transicao">Transição</option><option value="marcha-lenta">Marcha lenta</option><option value="estavel">Velocidade estável</option><option value="carga">Sob carga</option></select></label>
+          <label>Marcha marcada pelo operador<select id="roadGear"></select></label>
+        </div>
+        <p id="roadLive" role="status" class="muted"></p>
+        <dl id="roadCoverage"></dl>
+        <div class="actions fault-actions"><button class="primary" id="roadStart">Iniciar ensaio</button><button id="roadStop">Parar</button><button id="roadCsv">Baixar CSV</button><button id="roadSummary">Baixar relatório (JSON)</button></div>
+      </article>
+      <article class="card panel">
+        <h2>Comparar com referência de fábrica</h2>
+        <p>Use a faixa do manual aplicável ao motor, ECU e condição indicada. Uma leitura fora da faixa indica o ponto a investigar.</p>
+        <form id="factoryForm">
+          <div class="form-grid">
+            <label>Parâmetro<select id="factoryPid"></select></label>
+            <label>Trecho<select id="factoryPhase"><option value="marcha-lenta">Marcha lenta</option><option value="estavel">Velocidade estável</option><option value="carga">Sob carga</option></select></label>
+            <label>Marcha na comparação<select id="factoryGear"></select></label>
+            <label>Mínimo de fábrica<input id="factoryMin" type="number" step="any" required></label>
+            <label>Máximo de fábrica<input id="factoryMax" type="number" step="any" required></label>
+            <label>Manual, página e condição de teste<input id="factoryRef" maxlength="200" required></label>
+          </div>
+          <label class="check-inline"><input id="factoryMatch" type="checkbox" required>Confirmei que as condições desse trecho correspondem ao manual.</label>
+          <button>Comparar faixa</button>
+        </form>
+        <p id="factoryResult" role="status"></p>
+        <ul id="factoryHistory"></ul>
+      </article>
+    </section>
+    <section id="recovery" hidden>
+      <h1>Backup e recuperação</h1>
+      <p class="intro">Registre a identidade do módulo e confira o arquivo original extraído pela ferramenta de programação compatível.</p>
+      <div class="detail-grid">
+        <article class="card panel">
+          <h2>Identificar o arquivo original</h2>
+          <form id="backupForm">
+            <label>VIN<input id="backupVin" maxlength="17" pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" placeholder="17 caracteres" required></label>
+            <label>Identificação da ECU e versão do software<input id="ecuId" maxlength="120" placeholder="Conforme leitura da ferramenta de programação" required></label>
+            <label>Ferramenta usada para obter o arquivo<input id="backupTool" maxlength="120" required></label>
+            <label>Arquivo original<input id="firmware" type="file" required></label>
+            <button type="submit" class="primary">Gerar manifesto SHA-256</button>
+          </form>
+          <p class="muted">Guarde o arquivo original junto do manifesto. O manifesto contém a identificação, o tamanho e o hash, para verificar a cópia posteriormente.</p>
+        </article>
+        <article class="card panel">
+          <h2>Conferir a cópia guardada</h2>
+          <form id="verifyForm">
+            <label>Manifesto (JSON)<input id="manifest" type="file" accept=".json,application/json" required></label>
+            <label>Cópia do arquivo original<input id="savedFirmware" type="file" required></label>
+            <button type="submit">Verificar integridade</button>
+          </form>
+          <p id="verification" role="status" class="muted"></p>
+        </article>
+      </div>
+      <article class="card panel">
+        <h2>Em caso de falha na gravação</h2>
+        <ol>
+          <li>Preserve a alimentação e siga as instruções de recuperação da ferramenta que iniciou a gravação.</li>
+          <li>Confirme VIN, identificação da ECU, versão do software e integridade do arquivo antes de escolher a recuperação.</li>
+          <li>Verifique com o fornecedor se o arquivo guardado cobre o que foi alterado e se a recuperação é feita pelo OBD ou exige bancada.</li>
+          <li>Após a recuperação, confira os códigos de falha e compare os parâmetros com o diagnóstico inicial.</li>
+        </ol>
+        <p id="recoveryNote"></p>
+      </article>
+    </section>
+    <section id="triagem" hidden>
+      <h1>Triagem antes do remap</h1>
+      <p class="intro">Identifique o carro, vincule um diagnóstico real e registre o que foi confirmado em oficina.</p>
+      <div class="detail-grid">
+        <article class="card panel">
+          <h2>Identificação e diagnóstico</h2>
+          <div class="form-grid job-fields">
+            <label>VIN da oficina<input id="triageVin" maxlength="17" autocomplete="off"></label>
+            <label>Ano do veículo<input id="triageYear" maxlength="4" inputmode="numeric"></label>
+            <label id="triageModelField">Modelo e câmbio<input id="triageModel" maxlength="100"></label>
+            <label id="triageEngineField">Motor<input id="triageEngine" maxlength="60"></label>
+            <label id="triageBmwField" hidden>Motor do 335i<select id="triageBmw"><option value="">Identifique no veículo</option><option>N54</option><option>N55</option></select></label>
+            <label class="wide">Identificação da ECU e ROM confirmada na ferramenta<input id="triageRom" maxlength="70" placeholder="Referência do módulo e versão de calibração"></label>
+            <label class="wide">Diagnóstico salvo (JSON)<input id="triageFile" type="file" accept=".json,application/json"></label>
+          </div>
+          <div class="actions fault-actions"><button id="triageCurrent">Usar a leitura OBD-II atual</button></div>
+          <p id="triageEvidence" class="muted" role="status"></p>
+          <ul id="triageHints"></ul>
+          <div id="triageCodeField" hidden class="job-fields">
+            <label>Revisão dos códigos encontrados<input id="triageCodeNote" maxlength="240" placeholder="Ex.: reparo, reteste e resultado"></label>
+          </div>
+        </article>
+        <article class="card panel">
+          <h2>Verificações em oficina</h2>
+          <div id="triageChecks"></div>
+          <div class="job-fields"><label>Observações e medições<input id="triageNotes" maxlength="350" placeholder="Combustível, alterações, testes e referências"></label></div>
+        </article>
+      </div>
+      <article id="triageResult" class="card panel" data-verdict="investigar">
+        <h2 id="triageVerdict"></h2>
+        <ul id="triageReasons"></ul>
+        <button id="triageExport">Baixar decisão (JSON)</button>
+      </article>
+      <article class="card panel">
+        <h2>Buscas e treinamento</h2>
+        <p id="triageSignals"></p>
+        <ul id="triageQueries"></ul>
+        <ul id="triageReferences"></ul>
+        <p>As buscas usam o perfil e a variante do motor. O VIN, a ROM e o diagnóstico ficam na ficha local.</p>
+      </article>
+    </section>
+    <section id="programacao" hidden>
+      <h1>Programação</h1>
+      <p class="intro">Confira primeiro o backup original. Depois, escolha o modo e prepare a ordem para o gravador da ECU.</p>
+      <div class="detail-grid">
+        <article class="card panel">
+          <h2>Ordem de programação</h2>
+          <form id="flashForm">
+            <label>Tipo de serviço<select id="flashMode">
+              <option value="definitiva">Programação definitiva</option>
+              <option value="fabrica">Retorno à calibração de fábrica</option>
+              <option value="mapa">Troca de mapa suportada pela ferramenta</option>
+            </select></label>
+            <p id="modeHelp" class="muted"></p>
+            <label>VIN<input id="flashVin" maxlength="17" pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" required></label>
+            <label>Identificação da ECU e versão do software<input id="flashEcu" maxlength="120" required></label>
+            <label>Ferramenta de programação e interface<input id="flashTool" maxlength="160" required></label>
+            <label>Objetivo da intervenção<input id="flashGoal" maxlength="200" placeholder="Ex.: resposta em retomada na pista" required></label>
+            <fieldset>
+              <legend>Opções de calibração</legend>
+              <div id="tuneOptions" class="tune-options"></div>
+            </fieldset>
+            <details class="tune-reference"><summary>O que cada opção solicita</summary><div id="tuneReference"></div></details>
+            <div id="tunePlan"></div>
+            <label id="revField" hidden>Limite solicitado (rpm)<input id="revTarget" type="number" min="1" step="1" max="50000" placeholder="Conforme arquivo do preparador"></label>
+            <label id="mapField" hidden>Mapa atual → mapa de destino<input id="mapSlots" maxlength="150" placeholder="Identificadores na ferramenta"></label>
+            <label id="oemField" hidden>Referência da calibração de fábrica<input id="oemReference" maxlength="150" placeholder="ID oficial da calibração aplicável à ECU"></label>
+            <button type="submit" class="primary">Baixar ordem de programação</button>
+          </form>
+        </article>
+        <article class="card panel">
+          <h2>Arquivos para o serviço</h2>
+          <dl id="flashState"></dl>
+          <p>Extraia o arquivo original com o gravador compatível. Em <strong>Backup e recuperação</strong>, gere o manifesto, guarde os dois arquivos e confira a cópia. A verificação libera a escolha do modo.</p>
+          <div class="actions fault-actions"><button id="goToBackup">Conferir backup</button></div>
+          <p>Execute a gravação e a recuperação na ferramenta compatível com a ECU, seguindo o procedimento do fabricante da ferramenta.</p>
+          <div class="candidate-file">
+            <h3>Arquivo preparado pelo gravador</h3>
+            <label>Calibração para aplicar<input id="candidate" form="flashForm" type="file"></label>
+            <p id="candidateStatus" class="muted" role="status">Aguardando arquivo.</p>
+            <p>O SHA-256 distingue os arquivos. Os valores do plano são declarados pelo preparador. Confirme as tabelas e a compatibilidade no gravador.</p>
+          </div>
+          <p id="flashLink"></p>
+        </article>
+      </div>
+    </section>
+    <section id="bancada" hidden>
+      <h1>Bancada virtual de ECU</h1>
+      <p class="intro">Grave perfis fictícios, simule uma falha e confira a restauração sem conectar um veículo.</p>
+      <p id="benchMessage" class="bench-message" role="status" hidden></p>
+      <div class="detail-grid">
+        <article class="card panel">
+          <h2>ECU virtual</h2>
+          <div class="form-grid job-fields">
+            <label>Módulo<select id="benchTarget"><option value="bmw">335i E90 · DME virtual</option><option value="z">370Z · ECM virtual</option></select></label>
+            <label>Alimentação da bancada (V)<input id="benchVoltage" type="number" min="0" max="20" step="0.1" value="13.5"></label>
+          </div>
+          <dl id="benchState"></dl>
+          <div class="actions">
+            <button id="benchPower">Desconectar módulo virtual</button>
+            <button id="benchBackup">Salvar backup virtual</button>
+            <button id="benchVerify">Conferir por leitura</button>
+          </div>
+          <form id="benchRestoreForm">
+            <label>Backup virtual para restaurar<input id="benchBackupFile" type="file" accept=".json,application/json" required></label>
+            <button type="submit" id="benchRestore">Restaurar backup virtual</button>
+          </form>
+        </article>
+        <article class="card panel">
+          <h2>Gravação virtual</h2>
+          <form id="benchFlashForm">
+            <label>Perfil de ensaio<select id="benchMode"><option value="pedal">Resposta ao pedal</option><option value="track">Track day</option><option value="economy">Fuel savings</option><option value="rev">Limite de giro virtual</option></select></label>
+            <dl id="benchPlan"></dl>
+            <label>Falha injetada no teste<select id="benchFault">
+              <option value="">Nenhuma</option>
+              <option value="interrupt">Interromper a gravação</option>
+              <option value="lost-written">Perder a resposta depois de gravar</option>
+              <option value="lost-unwritten">Perder a resposta antes de gravar</option>
+            </select></label>
+            <p id="benchBlock" class="muted" role="status"></p>
+            <button class="primary" type="submit" id="benchFlash">Gravar na ECU virtual</button>
+          </form>
+        </article>
+      </div>
+      <article class="card panel">
+        <h2>Leitura funcional virtual</h2>
+        <p>Entrada fixa do teste: pedal a 40% e pedido de 8.000 rpm. O índice de carga é uma medida do simulador.</p>
+        <dl id="benchOutput"></dl>
+      </article>
+      <article class="card panel">
+        <h2>Ficha e mídias do carro</h2>
+        <p class="intro">Monte o retrato do carro do usuário com o que o motorista compartilhar e com o que você vê embaixo e em volta. As mídias ficam nesta sessão; a exportação guarda a ficha e o índice SHA-256 de cada arquivo, não os arquivos em si.</p>
+        <div class="form-grid job-fields">
+          <label>Fotos do carro<input id="carPhotos" type="file" accept="image/*" multiple></label>
+          <label>Fotos de baixo (motor, escape, suspensão)<input id="carUnder" type="file" accept="image/*" multiple></label>
+          <label>Vídeos (ronco, rodagem, folga)<input id="carVideos" type="file" accept="video/*" multiple></label>
+          <label>Combustível em uso<select id="carFuel"></select></label>
+          <label>Estado mecânico declarado<select id="carHealth"></select></label>
+          <label class="wide">Observações do motorista e da inspeção<textarea id="carNotes" rows="3" maxlength="600" placeholder="Ronco, folga de embreagem, vazamento, histórico, barulho sob carga"></textarea></label>
+        </div>
+        <fieldset>
+          <legend>Modificações declaradas</legend>
+          <div id="carMods" class="tune-options"></div>
+        </fieldset>
+        <p id="carMediaCount" class="muted" role="status">Nenhuma mídia anexada.</p>
+        <div id="carGallery" class="car-gallery"></div>
+        <div class="actions fault-actions"><button class="primary" id="carExport">Exportar ficha do carro</button><button id="carClear">Limpar mídias</button></div>
+      </article>
+      <article class="card panel">
+        <h2>Simulação de carga por modo · didática</h2>
+        <p class="bench-caution" role="note">Modelo de estudo, não é medição do seu carro nem limite seguro. O limite real de quanto o motor aguenta puxar só sai de dinamômetro, de monitoramento de detonação ao vivo e da avaliação do preparador. Use isto para entender a relação entre combustível, preparo e agressividade do modo, não para decidir pressão de turbo.</p>
+        <div class="form-grid job-fields">
+          <label>Modo que o motorista quer<select id="loadMode"></select></label>
+        </div>
+        <dl id="loadResult"></dl>
+        <div id="loadBar" class="load-bar" aria-hidden="true"><span></span></div>
+        <h3 class="spaced-h3">Indícios do OBD-II</h3>
+        <ul id="loadHints" class="hint-list"></ul>
+      </article>
+      <article class="card panel">
+        <h2>Registro de tentativas · simulação</h2>
+        <p>Cada backup, gravação, conferência e restauração da ECU virtual fica registrado com o resultado. <strong>Gravação confirmada</strong> só aparece quando a leitura pós-gravação confere com a imagem esperada.</p>
+        <div class="table-scroll"><table id="benchLog"><thead><tr><th scope="col">Horário</th><th scope="col">Operação</th><th scope="col">Alimentação</th><th scope="col">Resultado</th></tr></thead><tbody></tbody></table></div>
+        <div class="actions fault-actions"><button id="benchLogExport">Baixar registro da bancada</button><button id="benchLogClear">Limpar registro</button></div>
+      </article>
+      <article class="card panel">
+        <h2>Método de validação</h2>
+        <ol>
+          <li>Salve a referência e anote o efeito esperado. Na bancada, o plano mostra os valores antes e depois.</li>
+          <li>Grave um perfil, leia o resultado e reconecte o módulo para confirmar a persistência.</li>
+          <li>Interrompa outra gravação, restaure o backup e confira a revisão, a leitura funcional e o SHA-256.</li>
+          <li>Para uma ECU física, confirme protocolo e procedimento com o gravador compatível. Leia a calibração com a ferramenta licenciada e valide o efeito em logs e dinamômetro.</li>
+        </ol>
+        <p><a href="https://www.hpacademy.com/courses/efi-tuning-fundamentals/" target="_blank" rel="noopener noreferrer">HPA · EFI Tuning Fundamentals</a> · <a href="https://www.hpacademy.com/courses/practical-reflash-tuning/" target="_blank" rel="noopener noreferrer">HPA · Practical Reflash Tuning</a> · <a href="https://www.alientech-tools.com/en/academy/" target="_blank" rel="noopener noreferrer">Alientech Academy</a></p>
+      </article>
+    </section>
+    <section id="ferramentas" hidden>
+      <h1>Ferramentas por veículo</h1>
+      <p class="intro">A gravação fica na ferramenta licenciada de cada carro; o app cuida do diagnóstico, do backup e do registro. Os preços vêm de lojas entre o fim de 2025 e meados de 2026 e variam — confirme o valor atual, a compatibilidade com E85 e, no 370Z, se a licença cobre 2017.</p>
+      <div id="research">
+        <article class="card panel" data-profile="bmw">
+          <h2>BMW 335i E90 automático</h2>
+          <p>A MHD oferece produtos distintos para N54 e N55 E-Series. A documentação lista flash de mapas, retorno ao arquivo OEM pela própria ferramenta, opção de pedal linear e logs CSV com canais específicos do motor. Confirme a DME, a licença, o adaptador e as funções disponíveis para o seu BMW.</p>
+          <p>Um adaptador de flash pode sair do conector após a gravação. Para seleção de mapas, confira as condições de compatibilidade do motor e do software no manual da MHD.</p>
+          <p>Na comparação da BMW Tuning, o COBB Accessport grava via OBD-II e o JB4 atua como módulo adicional. Um proprietário relata ter usado um mapa MHD personalizado em um 335i E92 com modificações, o que reforça a importância de registrar o conjunto de cada carro.</p>
+          <h3 class="spaced-h3">Qual ferramenta por tarefa</h3>
+          <div class="table-scroll"><table class="tool-table">
+            <thead><tr><th scope="col">Tarefa</th><th scope="col">Ferramenta</th><th scope="col">Preço aprox.</th><th scope="col">Observação</th></tr></thead>
+            <tbody>
+              <tr><td>Diagnóstico, ficha, triagem, ensaio, relatório</td><td>Oficina OBD + ELM327</td><td>cabo US$ 10–30</td><td>já pronto neste app</td></tr>
+              <tr><td>Gravar mapa (N54 / N55)</td><td>MHD (licença + módulo WiFi)</td><td>licença N54 ~US$ 370 + módulo ~US$ 99</td><td>bootmod3 não cobre E90</td></tr>
+              <tr><td>Flex fuel / E85</td><td>Kit Flex Fuel do MHD</td><td>à parte</td><td>confirme a versão para E-chassis</td></tr>
+              <tr><td>Log profundo (turbo pedido/real, HPFP, ignição por cilindro)</td><td>Datalog do MHD</td><td>incluso na licença</td><td>o OBD genérico não lê esses canais</td></tr>
+              <tr><td>Câmbio automático (EGS / ZF 6HP)</td><td>xHP Flashtool</td><td>~US$ 130</td><td>MHD e EcuTek não fazem o câmbio</td></tr>
+              <tr><td>Codificação e diagnóstico completo</td><td>ISTA / BimmerCode</td><td>BimmerCode ~US$ 60</td><td>ABS, airbag, EGS, retrofit</td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted">A gravação é feita na ferramenta licenciada; o Oficina OBD cuida do diagnóstico, do backup e do registro. Opcional: JB4 como piggyback junto do MHD.</p>
+          <p><a href="https://mhdtuning.com/products/mhd-super-license-for-n54" target="_blank" rel="noopener noreferrer">MHD N54</a> · <a href="https://mhdtuning.com/products/mhd-super-license-for-n55e" target="_blank" rel="noopener noreferrer">MHD N55 E-Series</a> · <a href="https://mhd-tuning.atlassian.net/wiki/spaces/MFS2/pages/5996546/MHD+User+Guide" target="_blank" rel="noopener noreferrer">Manual MHD</a> · <a href="https://bmwtuning.co/n54-tune-comparison/" target="_blank" rel="noopener noreferrer">Comparação e relato BMW</a></p>
+        </article>
+        <article class="card panel" data-profile="z">
+          <h2>Nissan 370Z 2017 manual</h2>
+          <p>A EcuTek lista suporte ao 370Z via ProECU/PhoneFlash, com funções RaceROM configuradas pelo preparador. A UpRev documenta leitura da identificação da ECU, programação, retorno ao original e logs por canal.</p>
+          <p>No fórum The370Z, um proprietário descreve a comparação entre pedal e posição da borboleta com logs da UpRev/Cipher. Outro relata rodar com EcuTek após preparação em oficina. São exemplos de método e uso, com configurações próprias.</p>
+          <h3 class="spaced-h3">Qual ferramenta por tarefa</h3>
+          <div class="table-scroll"><table class="tool-table">
+            <thead><tr><th scope="col">Tarefa</th><th scope="col">Ferramenta</th><th scope="col">Preço aprox.</th><th scope="col">Observação</th></tr></thead>
+            <tbody>
+              <tr><td>Diagnóstico, ficha, triagem, ensaio, relatório</td><td>Oficina OBD + ELM327</td><td>cabo US$ 10–30</td><td>já pronto neste app</td></tr>
+              <tr><td>Gravar mapa (mais completo)</td><td>EcuTek ProECU + app ECU Connect</td><td>pacote via tuner ~US$ 675</td><td>RaceROM: launch, troca de mapa, flex, rev-match</td></tr>
+              <tr><td>Gravar mapa (mais barato)</td><td>UpRev Osiris (cabo Cipher)</td><td>cabo ~US$ 225 + e-tune ~US$ 350</td><td>você edita na versão Tuner</td></tr>
+              <tr><td>Flex fuel / E85</td><td>EcuTek RaceROM</td><td>incluso na licença</td><td>confirme a cobertura com o tuner</td></tr>
+              <tr><td>Log por canal</td><td>EcuTek / UpRev</td><td>incluso</td><td>bancos 1 e 2, VVEL, pedal e borboleta</td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted">No aspirado, EcuTek e UpRev fazem potência parecida com um bom tuner — a escolha é mais pelo profissional disponível.</p>
+          <p><a href="https://www.ecutek.com/nissan-370z-and-infiniti-g37-support/" target="_blank" rel="noopener noreferrer">EcuTek 370Z</a> · <a href="https://www.uprev.com/support/" target="_blank" rel="noopener noreferrer">Manuais UpRev</a> · <a href="http://www.the370z.com/tuning/43384-smooth-throttle-uprev.html" target="_blank" rel="noopener noreferrer">Relato UpRev</a> · <a href="http://www.the370z.com/tuning/138931-switching-tuning-software-ecutek-uprev.html" target="_blank" rel="noopener noreferrer">Relato EcuTek</a></p>
+        </article>
+        <article class="card panel" id="genericResearch" hidden>
+          <h2>Seleção da ferramenta</h2>
+          <p>Use os parâmetros que este carro publica no OBD-II. Para confirmar funções de programação, procure pelo mercado, ano, motor, câmbio, identificação do módulo e versão do software.</p>
+          <p id="genericPortal"></p>
+        </article>
+      </div>
+      <article class="card panel">
+        <h2>Como medir o resultado</h2>
+        <ul>
+          <li><strong>Consumo.</strong> Compare combustível por distância no mesmo percurso, com combustível, velocidade e temperatura semelhantes. Use a taxa OBD como referência quando disponível.</li>
+          <li><strong>Potência.</strong> Compare curvas em dinamômetro nas mesmas condições e com a mesma metodologia. Registre as alterações mecânicas e o combustível.</li>
+          <li><strong>Resposta ao pedal.</strong> Compare pedal, borboleta e RPM com a marcha controlada. No BMW, registre se a caixa reduziu a marcha. No Nissan, separe a retomada em marcha fixa do comportamento durante trocas.</li>
+        </ul>
+      </article>
+    </section>
+  </div>
+</main>
+</div>
+</body>
+</html>
