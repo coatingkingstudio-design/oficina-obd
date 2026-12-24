@@ -375,3 +375,7 @@ details.adv p { margin: 6px 0 0; opacity: .8; }
 .home-dot { width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; background: #c9a227; }
 .home-check li[data-state="ok"] .home-dot { background: #1f9d6b; }
 .home-check li[data-state="off"] .home-dot { background: #9aa6a2; }
+.remap-steps li[data-state="skip"]::after { content: "  — não concluído"; color: #8a5a00; font-weight: 700; }
+.remap-ready { padding: 12px 14px; border-radius: 12px; font-weight: 800; background: #e8ecea; color: #3d4b46; margin: 10px 0; }
+.remap-ready[data-state="ok"] { background: #dff3e8; color: #0d5a3f; }
+.remap-ready[data-state="partial"] { background: #fff1cc; color: #6b4a00; }

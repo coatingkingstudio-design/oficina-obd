@@ -3,7 +3,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const CANAIS = ["rpm", "speed", "pedal", "throttle", "load", "map", "maf", "timing", "stft1", "ltft1", "stft2", "ltft2", "lambda1", "coolant", "intake", "voltage"];
-  const SEGUNDOS = 30;
+  const SEGUNDOS = 30, FAIXA = [2200, 2800], ALVO_S = 10, LIMITE_S = 60;
 
   // ---- ZIP sem compressão (arquivos de texto pequenos) ----
   const TABELA = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -76,8 +76,10 @@
     for (const k of Object.keys(m)) if (PID_DEFINITIONS[k]) linha(PID_DEFINITIONS[k].name, num(m[k].value, PID_DEFINITIONS[k].unit === "rpm" ? 0 : 2) + " " + PID_DEFINITIONS[k].unit);
     L.push("", "== GRAVAÇÃO DE MARCHA LENTA (" + SEGUNDOS + " s, " + log.linhas + " amostras) ==");
     for (const k of log.canais) { const e = log.estat[k]; if (e.min == null) continue; linha(PID_DEFINITIONS[k].name, "mín " + num(e.min, 2) + " · média " + num(e.media, 2) + " · máx " + num(e.max, 2) + " " + PID_DEFINITIONS[k].unit); }
+    L.push("", "== ETAPA DE 2.500 RPM ==", log.giro.feito ? "Concluída: " + log.giro.segundos + " s na faixa, " + log.giro.amostras + " amostras (fase 2500rpm no CSV)."
+      : "Não concluída: " + log.giro.motivo + ".");
     L.push("", "== PONTOS DE ATENÇÃO ==", ...(avisos.length ? avisos.map((a) => "- " + a) : ["Nenhum ponto de atenção na leitura."]));
-    L.push("", "Arquivos: dados.json (leitura completa), marcha-lenta.csv (gravação), resumo.txt (este arquivo).",
+    L.push("", "Arquivos: dados.json (leitura completa), gravacao.csv (marcha lenta e 2.500 rpm), resumo.txt (este arquivo).",
       "Este pacote é de diagnóstico e identificação. Não contém o mapa da ECU; a leitura do mapa é feita pela ferramenta de gravação.");
     return L.join("\r\n") + "\r\n";
   }
@@ -95,6 +97,7 @@
     $("remapBuild").disabled = true;
     [...$("remapSteps").children].forEach((li) => delete li.dataset.state);
     $("remapWarnings").replaceChildren();
+    $("remapReady").dataset.state = "wait"; $("remapReady").textContent = "EM ANDAMENTO · ainda não está pronto";
     try { controls(); } catch { /* controles */ }
     let etapa = 0;
     try {
@@ -113,7 +116,7 @@
       passo(0, "ok"); etapa = 1; passo(1, "run");
 
       const canais = CANAIS.filter((k) => session.pidFor(k));
-      const linhasCsv = ["tempo_s," + canais.join(",")], estat = Object.fromEntries(canais.map((k) => [k, { min: Infinity, max: -Infinity, soma: 0, n: 0 }]));
+      const linhasCsv = ["tempo_s,fase," + canais.join(",")], estat = Object.fromEntries(canais.map((k) => [k, { min: Infinity, max: -Infinity, soma: 0, n: 0 }]));
       const t0 = performance.now();
       let linhas = 0;
       while (performance.now() - t0 < SEGUNDOS * 1000) {
@@ -123,28 +126,63 @@
           valores.push(r ? r.value : "");
           if (r) { const e = estat[k]; e.min = Math.min(e.min, r.value); e.max = Math.max(e.max, r.value); e.soma += r.value; e.n++; }
         }
-        linhasCsv.push(((performance.now() - t0) / 1000).toFixed(2) + "," + valores.join(","));
+        linhasCsv.push(((performance.now() - t0) / 1000).toFixed(2) + ",lenta," + valores.join(","));
         linhas++;
         aviso.textContent = "Gravando marcha lenta: " + Math.min(SEGUNDOS, Math.round((performance.now() - t0) / 1000)) + " de " + SEGUNDOS + " s. Não acelere.";
       }
       for (const k of canais) { const e = estat[k]; e.media = e.n ? e.soma / e.n : null; if (!e.n) { e.min = e.max = null; } delete e.soma; }
       passo(1, "ok"); etapa = 2; passo(2, "run");
 
+      // Etapa guiada: segurar 2.500 rpm por 10 s, parado. Só conta o tempo dentro da faixa.
+      const giro = { feito: false, motivo: "", segundos: 0, amostras: 0 };
+      const quente = leitura.metrics.coolant ? leitura.metrics.coolant.value >= 70 : true;
+      if (!quente) { giro.motivo = "motor frio (" + Math.round(leitura.metrics.coolant.value) + " °C); refaça com o motor quente"; }
+      else if (!canais.includes("rpm")) { giro.motivo = "a ECU não informa a rotação"; }
+      else {
+        const inicio = performance.now();
+        let dentro = 0, ultimo = inicio;
+        while (dentro < ALVO_S * 1000 && performance.now() - inicio < LIMITE_S * 1000) {
+          const valores = [];
+          let rpm = null, andando = false;
+          for (const k of canais) {
+            const r = await session.read(k);
+            valores.push(r ? r.value : "");
+            if (k === "rpm" && r) rpm = r.value;
+            if (k === "speed" && r && r.value > 3) andando = true;
+          }
+          if (andando) { giro.motivo = "o carro estava em movimento; essa etapa é só com o carro parado"; break; }
+          const agora = performance.now(), naFaixa = rpm != null && rpm >= FAIXA[0] && rpm <= FAIXA[1];
+          if (naFaixa) dentro += agora - ultimo;
+          ultimo = agora;
+          linhasCsv.push(((agora - t0) / 1000).toFixed(2) + "," + (naFaixa ? "2500rpm" : "ajuste") + "," + valores.join(","));
+          giro.amostras++;
+          aviso.textContent = "Em ponto morto, acelere e segure perto de 2.500 rpm. Agora: " + (rpm == null ? "—" : Math.round(rpm)) + " rpm · " +
+            (naFaixa ? "na faixa" : rpm != null && rpm < FAIXA[0] ? "acelere mais" : "alivie") + " · " + (dentro / 1000).toFixed(0) + " de " + ALVO_S + " s";
+        }
+        giro.segundos = Math.round(dentro / 100) / 10;
+        giro.feito = dentro >= ALVO_S * 1000;
+        if (!giro.feito && !giro.motivo) giro.motivo = "não ficou " + ALVO_S + " s na faixa de " + FAIXA[0] + " a " + FAIXA[1] + " rpm";
+      }
+      passo(2, giro.feito ? "ok" : "skip"); etapa = 3; passo(3, "run");
+
       const ficha = { cambio: $("remapGear").value, combustivel: $("remapFuel").value, odometro: $("remapOdo").value.trim(),
         mods: $("remapMods").value.trim(), objetivo: $("remapGoal").value.trim(), uso: $("remapUse").value,
         recursos: [...document.querySelectorAll("#remapFeatures input:checked")].map((c) => c.parentElement.textContent.trim()) };
       const avisos = avaliar(dados);
-      dados.ficha = ficha; dados.idle = { seconds: SEGUNDOS, samples: linhas, stats: estat }; dados.attention = avisos;
+      dados.ficha = ficha; dados.idle = { seconds: SEGUNDOS, samples: linhas, stats: estat }; dados.attention = avisos; dados.revHold = giro;
       const nome = "pacote-remap-" + dados.vehicle + "-" + dados.time.slice(0, 19).replaceAll(":", "-") + ".zip";
-      const arquivo = zip([["resumo.txt", resumo(dados, ficha, { canais, estat, linhas }, avisos)],
-        ["dados.json", JSON.stringify(dados, null, 2) + "\n"], ["marcha-lenta.csv", linhasCsv.join("\r\n") + "\r\n"]]);
+      const arquivo = zip([["resumo.txt", resumo(dados, ficha, { canais, estat, linhas, giro }, avisos)],
+        ["dados.json", JSON.stringify(dados, null, 2) + "\n"], ["gravacao.csv", linhasCsv.join("\r\n") + "\r\n"]]);
       download(nome, arquivo, "application/zip");
-      passo(2, "ok");
+      passo(3, "ok");
+      $("remapReady").dataset.state = giro.feito ? "ok" : "partial";
+      $("remapReady").textContent = giro.feito ? "PRONTO · coleta completa" : "INCOMPLETO · faltou a etapa de 2.500 rpm (" + giro.motivo + ")";
       $("remapWarnings").replaceChildren(...(avisos.length ? avisos : ["Nenhum ponto de atenção: o carro está em condição de ir para o tuner."]).map((a) => { const li = document.createElement("li"); li.textContent = a; return li; }));
       $("remapWarnings").dataset.state = avisos.length ? "warn" : "ok";
       aviso.textContent = "Pacote pronto: " + nome + " (pasta Downloads). Envie esse arquivo ao tuner.";
     } catch (e) {
       passo(etapa, "fail");
+      $("remapReady").dataset.state = "wait"; $("remapReady").textContent = "NÃO PRONTO · a coleta falhou";
       aviso.textContent = "Não deu para montar o pacote: " + (e.message || "falha de comunicação") + " Nada foi baixado.";
     } finally {
       busy = false;

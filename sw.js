@@ -1,5 +1,5 @@
 // Cache do aplicativo para abrir sem internet dentro do carro.
-const VERSAO = "oficina-obd-v2.8";
+const VERSAO = "oficina-obd-v2.9";
 const ARQUIVOS = [
   "./", "index.html", "style.css", "obd.js", "ble.js", "pdf.js", "app.js", "bench.js",
   "triage.js", "road.js", "garagem.js", "desempenho.js", "painel.js", "smog.js", "scanner.js", "remap.js", "inicio.js", "backup.js", "codigos.js", "manutencao.js", "central.js", "manifest.webmanifest", "icone.svg"
