@@ -24,6 +24,7 @@
 <script src="remap.js" defer></script>
 <script src="backup.js" defer></script>
 <script src="manutencao.js" defer></script>
+<script src="inicio.js" defer></script>
 <script src="central.js" defer></script>
 </head>
 <body>
@@ -31,7 +32,8 @@
 <aside class="sidebar">
   <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span><div>Oficina OBD<small>Diagnóstico de bancada</small></div></div>
   <nav aria-label="Seções">
-    <button data-page="diagnostico" aria-current="page">Diagnóstico</button>
+    <button data-page="inicio" aria-current="page">Início</button>
+    <button data-page="diagnostico">Diagnóstico</button>
     <button data-page="registros">Registros e comparação</button>
     <button data-page="painel">Painel do carro</button>
     <button data-page="remap">Pacote para o remap</button>
@@ -62,13 +64,53 @@
   </header>
   <div class="content">
     <p id="notice" role="status" hidden></p>
-    <section id="diagnostico">
+    <section id="inicio">
+      <div class="home-box" id="homeBox" data-on="false">
+        <p class="home-car" id="homeCar"></p>
+        <h1 id="homeState">Carro não conectado</h1>
+        <p id="homeHint" role="status"></p>
+        <div class="home-connect">
+          <button class="primary" id="homeConnect">Conectar ao carro</button>
+          <label>Meu adaptador é<select id="homeTransport">
+            <option value="serial">Bluetooth pareado no aparelho, ou cabo USB</option>
+            <option value="ble">Bluetooth BLE (não precisa parear)</option>
+          </select></label>
+        </div>
+      </div>
+      <div class="card home-id" id="homeId" hidden>
+        <h2>Carro conectado</h2>
+        <dl class="home-id-list" id="homeIdList"></dl>
+        <ul class="home-check">
+          <li id="homeReg" data-state="wait"><span class="home-dot"></span><div><strong id="homeRegText"></strong>
+            <span>Leitura completa do carro original: identificação, software, códigos e sensores. Fica guardada neste aparelho.</span>
+            <button id="homeRegGet" hidden>Baixar arquivo</button></div></li>
+          <li data-state="off"><span class="home-dot"></span><div><strong>Mapa original da ECU: não é lido por este app.</strong>
+            <span>O OBD-II informa só o nome do software, não o conteúdo, por mais tempo que o carro fique ligado. Quem lê e guarda o mapa original é a ferramenta de gravação (EcuTek ou UpRev no 370Z, MHD no BMW), no primeiro uso. O número de série do módulo também não sai pelo OBD-II padrão.</span></div></li>
+        </ul>
+      </div>
+      <h2 class="home-title">O que você quer fazer?</h2>
+      <div class="home-grid">
+        <button data-go="painel"><strong>Painel do carro</strong><span>Velocidade, giro e marcha ao vivo. Gravar e fazer backup.</span></button>
+        <button data-go="diagnostico"><strong>Ler falhas</strong><span>Códigos de falha em português e dados do motor.</span></button>
+        <button data-go="smog"><strong>Pronto para o smog?</strong><span>Confere se o carro passaria na inspeção hoje.</span></button>
+        <button data-go="remap"><strong>Pacote para o remap</strong><span>Baixa em um arquivo tudo o que o tuner pede.</span></button>
+        <button data-go="scanner"><strong>Scanner completo</strong><span>Todos os sensores, gráfico e autotestes.</span></button>
+        <button data-go="desempenho"><strong>Desempenho</strong><span>0 a 100, velocidade máxima e potência estimada.</span></button>
+        <button data-go="manutencao"><strong>Reset de manutenção</strong><span>Passo a passo do aviso de óleo e revisão.</span></button>
+        <button data-go="ferramentas"><strong>Ferramentas de tune</strong><span>O que usar em cada carro para gravar a ECU.</span></button>
+      </div>
+      <p class="perf-info">As outras abas do menu (triagem, bancada, programação) são da preparação da oficina para o remap.</p>
+    </section>
+    <section id="diagnostico" hidden>
       <div class="hero">
         <div class="hero-content"><p class="eyebrow" id="vehicleDetail"></p><h1 id="vehicleName"></h1><p id="vehicleNote"></p></div>
         <div class="hero-actions">
           <button class="primary" id="connect">Conectar adaptador</button>
           <label class="baud">Conexão <select id="transport"><option value="serial">Bluetooth pareado ou cabo USB</option><option value="ble">Bluetooth BLE (sem parear)</option></select></label>
-          <label class="baud" id="baudField">Serial <select id="baud"><option>38400</option><option>115200</option><option>9600</option><option>57600</option></select> baud</label>
+          <details class="adv"><summary>Opções avançadas</summary>
+            <label class="baud" id="baudField">Velocidade do cabo USB <select id="baud"><option>38400</option><option>115200</option><option>9600</option><option>57600</option></select></label>
+            <p>Só para cabo USB que não conecta na velocidade padrão. No Bluetooth isso não muda nada.</p>
+          </details>
           <button class="ghost" id="demo">Carregar simulação</button>
         </div>
       </div>

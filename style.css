@@ -345,3 +345,33 @@ body.central .primary { background: #5fd39c; color: #06231a; }
 .remap-features legend { font-size: 13px; padding: 0 6px; }
 .remap-features label { display: flex; gap: 8px; align-items: center; font-size: 15px; }
 .remap-features p { grid-column: 1 / -1; margin: 4px 0 0; }
+
+/* Tela inicial */
+.home-box { border-radius: 18px; padding: 22px; background: #16211e; color: #eef4f1; margin-bottom: 20px; }
+.home-box[data-on="true"] { background: #0f4a36; }
+.home-box h1 { margin: 4px 0 6px; font-size: clamp(24px, 5vw, 36px); color: inherit; }
+.home-box p { margin: 0; color: #c8d6d0; }
+.home-car { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.home-connect { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-top: 16px; }
+.home-connect button { font-size: 18px; padding: 14px 22px; min-height: 54px; }
+.home-connect label { display: grid; gap: 4px; font-size: 13px; color: #c8d6d0; flex: 1 1 240px; }
+.home-title { margin: 0 0 12px; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.home-grid button { text-align: left; display: grid; gap: 6px; padding: 16px; min-height: 96px; border-radius: 14px; align-content: start; }
+.home-grid strong { font-size: 17px; }
+.home-grid span { font-size: 14px; color: var(--muted); font-weight: 400; }
+body.central .home-grid span { color: #a9b8b2; }
+details.adv { font-size: 13px; }
+details.adv summary { cursor: pointer; opacity: .8; }
+details.adv p { margin: 6px 0 0; opacity: .8; }
+.home-id { margin-bottom: 20px; }
+.home-id-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 18px; margin: 10px 0 16px; }
+.home-id-list dt { font-size: 12px; color: var(--muted); }
+.home-id-list dd { margin: 2px 0 0; font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+.home-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.home-check li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+.home-check li div { display: grid; gap: 4px; justify-items: start; }
+.home-check li div span { font-size: 14px; color: var(--muted); }
+.home-dot { width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; background: #c9a227; }
+.home-check li[data-state="ok"] .home-dot { background: #1f9d6b; }
+.home-check li[data-state="off"] .home-dot { background: #9aa6a2; }

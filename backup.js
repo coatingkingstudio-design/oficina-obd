@@ -29,7 +29,8 @@
     }));
   }
 
-  async function salvar() {
+  async function salvar(opcao) {
+    const automatico = opcao === "auto";   // sem download: só guarda no aparelho
     const aviso = $("backupStatus");
     if (typeof session === "undefined" || !session) { aviso.textContent = "Conecte o adaptador primeiro."; return; }
     if (busy) { aviso.textContent = "Aguarde a operação em andamento."; return; }
@@ -58,7 +59,8 @@
         .sort((x, y) => y.time.localeCompare(x.time));
       let guardado = true;
       try { localStorage.setItem(CHAVE, JSON.stringify(manter)); } catch { guardado = false; }
-      downloadJson(nome(b), b);
+      if (!automatico) downloadJson(nome(b), b);
+      else if (!guardado) throw new Error("sem espaço na memória do aparelho.");
       aviso.textContent = "Backup salvo: " + nome(b) + " (pasta Downloads)" + (guardado ? " e guardado neste aparelho." : ". Não coube na memória do aparelho; o arquivo baixado é a cópia.");
     } catch (e) {
       aviso.textContent = "Não deu para ler o carro: " + (e.message || "falha de comunicação") + " Nada foi salvo.";
@@ -70,6 +72,7 @@
     }
   }
 
-  $("backupSave").addEventListener("click", salvar);
+  $("backupSave").addEventListener("click", () => salvar());
+  window.__backup = { salvar, ler, nome };
   lista();
 })();
