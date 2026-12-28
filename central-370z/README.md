@@ -8,6 +8,26 @@ Objetivo: CarPlay confiável para uso diário e um launcher próprio com a cara 
 
 ---
 
+## O que já se sabe da central
+
+Lido na tela *About vehicle* (fotos de 28/12/2026):
+
+| Item | Valor | Observação |
+|---|---|---|
+| Modelo informado | K706 | A etiqueta física diz TL-QF8581 |
+| Processador | Unisoc SC9863A | Deduzido da versão de baseband (`sc9863A_modem`) |
+| Wi-Fi e Bluetooth | Chip Unisoc UWE5623 | Deduzido da baseband (`uwe5623_marlin3E`); bandas a confirmar no relatório |
+| RAM | 4 GB | |
+| Android informado | 15 | A confirmar pelo nível de API no relatório; a baseband é de 2022 |
+| Firmware | QF005.20260514.161851 | |
+| Wi-Fi | Funciona | Estava conectada a uma rede |
+| Modem celular | Presente, sem chip | Dois slots de SIM |
+| Tensão da bateria | A central mede | Aparece na barra de status de fábrica |
+
+Ainda falta: existência e ativação do app de CarPlay, nível de API real, resolução, portas USB.
+
+---
+
 ## Regras de segurança do projeto
 
 - Sem root, sem burlar ativação, sem mexer no firmware, sem instalar pacote de sistema.
