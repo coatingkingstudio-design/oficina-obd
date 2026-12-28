@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo noite: preto, sem ofuscar. -->
+    <color name="bg">#000000</color>
+    <color name="panel">#111214</color>
+    <color name="panel_pressed">#1F2125</color>
+    <color name="line">#26282D</color>
+    <color name="text">#EDEDED</color>
+    <color name="text_muted">#9A9FA8</color>
+    <color name="accent">#C0101F</color>
+    <color name="accent_dark">#7E0A14</color>
+    <color name="on_accent">#F5F5F5</color>
+    <color name="ok">#58B874</color>
+</resources>

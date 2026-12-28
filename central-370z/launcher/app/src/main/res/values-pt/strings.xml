@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">370Z Home</string>
+    <string name="carplay_via">Abre o %1$s</string>
+    <string name="carplay_missing">Nenhum app de CarPlay encontrado · toque para escolher</string>
+    <string name="back">Voltar</string>
+    <string name="open_failed">Não consegui abrir esse app</string>
+    <string name="auto_banner">Abrindo %1$s… toque para cancelar</string>
+
+    <string name="tile_navigation">Navegação</string>
+    <string name="tile_music">Música</string>
+    <string name="tile_phone">Telefone</string>
+    <string name="tile_bluetooth">Bluetooth</string>
+    <string name="tile_wifi">Wi-Fi</string>
+    <string name="tile_apps">Apps</string>
+    <string name="tile_settings">Ajustes</string>
+
+    <string name="pick_title">Escolha o app para %1$s</string>
+    <string name="pick_carplay">CarPlay</string>
+    <string name="pick_auto">Detectar sozinho</string>
+
+    <string name="bt_on">Bluetooth ligado</string>
+    <string name="bt_off">Bluetooth desligado</string>
+    <string name="net_wifi">Wi-Fi conectado</string>
+    <string name="net_cell">Dados móveis</string>
+    <string name="net_other">Online</string>
+    <string name="net_none">Sem rede</string>
+
+    <string name="set_section_carplay">CarPlay</string>
+    <string name="set_carplay_app">App de CarPlay</string>
+    <string name="set_auto">Abrir o CarPlay ao ligar o carro</string>
+    <string name="set_auto_hint">Abre o app de CarPlay alguns segundos depois que esta tela acorda. Toque no aviso para cancelar.</string>
+    <string name="set_repair">Destravar a conexão</string>
+    <string name="set_repair_hint">Abre a página do app de CarPlay nos ajustes do sistema. Toque em Forçar parada e abra o CarPlay de novo. Não precisa reiniciar.</string>
+    <string name="set_section_look">Aparência</string>
+    <string name="set_theme">Dia e noite</string>
+    <string name="theme_auto">Automático: dia das 7h às 18h59</string>
+    <string name="theme_day">Sempre dia</string>
+    <string name="theme_night">Sempre noite</string>
+    <string name="set_anim">Animação de abertura</string>
+    <string name="set_anim_hint">Abertura curta do 370Z quando o app inicia.</string>
+    <string name="set_section_home">Tela inicial</string>
+    <string name="set_home">Oferecer este app como tela inicial</string>
+    <string name="set_home_hint">Desligado: é um app comum. Ligado: o Android pergunta qual tela inicial usar. A tela inicial de fábrica continua instalada.</string>
+    <string name="set_home_on">Aperte o botão Home e escolha 370Z Home. Para voltar, escolha a tela de fábrica ou desligue esta opção.</string>
+    <string name="set_home_choose">Escolher a tela inicial</string>
+    <string name="set_home_choose_hint">Abre o ajuste do sistema onde você troca entre este app e a tela inicial de fábrica.</string>
+    <string name="set_section_system">Sistema</string>
+    <string name="set_system">Ajustes do sistema</string>
+    <string name="set_system_hint">Os ajustes da própria central.</string>
+    <string name="set_about">Sobre</string>
+    <string name="set_about_text">Versão %1$s. Uma tela inicial para a central. O CarPlay em si é fornecido pelo app de CarPlay que já vem instalado nela.</string>
+</resources>

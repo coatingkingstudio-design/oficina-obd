@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo dia: grafite, mais claro para sol forte. Continua escuro. -->
+    <color name="bg">#1A1C20</color>
+    <color name="panel">#2A2D33</color>
+    <color name="panel_pressed">#3A3E46</color>
+    <color name="line">#454A53</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_muted">#C2C7CF</color>
+    <color name="accent">#D81324</color>
+    <color name="accent_dark">#9C0D1A</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="ok">#6FD38C</color>
+</resources>

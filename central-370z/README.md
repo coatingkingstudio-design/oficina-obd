@@ -4,7 +4,7 @@ Projeto para a central Android **TL-QF8581 (4 GB + 64 GB, etiqueta `CP/Rotation`
 
 Objetivo: CarPlay confiável para uso diário e um launcher próprio com a cara do 370Z.
 
-**Estado: Fase 1 (descoberta).** Nada foi instalado nem alterado na central.
+**Estado:** a central já tem CarPlay licenciado (ZLINK). O launcher `370Z Home` está na versão 0.1: compila e passa no lint, mas **ainda não foi testado na central**. Nada foi instalado nem alterado nela.
 
 ---
 
@@ -23,8 +23,10 @@ Lido na tela *About vehicle* (fotos de 28/12/2026):
 | Wi-Fi | Funciona | Estava conectada a uma rede |
 | Modem celular | Presente, sem chip | Dois slots de SIM |
 | Tensão da bateria | A central mede | Aparece na barra de status de fábrica |
+| App de CarPlay | ZLINK 6.0.38 | Abre direto na tela principal, sem pedir ativação. Tem as opções *Background Connection* e *Default Connection Type* |
+| Bluetooth do CarPlay | Nome `CAR5365` | Mostrado na tela do ZLINK |
 
-Ainda falta: existência e ativação do app de CarPlay, nível de API real, resolução, portas USB.
+Ainda falta: teste do CarPlay com o iPhone (sem fio e com cabo), nível de API real, resolução, portas USB.
 
 ---
 
@@ -127,8 +129,88 @@ O `CP` na etiqueta `TL-QF8581/4+64G/CP/Rotation` **pode** indicar CarPlay de fá
 
 ---
 
-## Próximas fases (depois do relatório)
+## Launcher 370Z Home
 
-- **Fase 2:** escolher o caminho de CarPlay com base no relatório e testar com o iPhone.
-- **Fase 3 e 4:** launcher em Kotlin, escuro (preto e grafite com vermelho), alvos de toque grandes, paisagem, botão de CarPlay, atalhos de navegação, música, telefone, Bluetooth e ajustes. A escolha entre Jetpack Compose e views nativas sai da versão do Android e do WebView informados no relatório.
-- **Fase 5:** APK, instruções de instalação por USB/ADB, guia de problemas de conexão, desinstalação e recuperação.
+App Android em Kotlin, na pasta [`launcher/`](launcher/). APK pronto em [`apk/370z-home-0.1.apk`](apk/370z-home-0.1.apk).
+
+### O que faz
+
+- **Botão de CarPlay** grande e vermelho: abre o ZLINK, que é quem fornece o CarPlay. O launcher acha o app sozinho pelo nome; segurar o botão deixa escolher outro.
+- **Atalhos** de navegação, música e telefone (o primeiro toque pergunta qual app abrir; segurar troca), Bluetooth, Wi-Fi, todos os apps e ajustes.
+- **Indicadores** de Bluetooth ligado/desligado e de rede. Só aparecem quando o Android informa o estado.
+- **Dia e noite:** automático pelo relógio, sempre dia ou sempre noite.
+- **Abrir o CarPlay ao ligar o carro** (opcional, desligado de fábrica), com 4 segundos para cancelar.
+- **Animação de abertura** curta, opcional.
+- **Tela inicial opcional:** entra como app comum. Só é oferecido como tela inicial se você ligar isso nos ajustes do app, e o Android ainda pergunta qual usar. A tela de fábrica continua instalada.
+
+### O que não faz, de propósito
+
+- Não implementa CarPlay nem desenha uma imitação dele.
+- Não mostra tensão da bateria nem dado do carro: a barra de status de fábrica, que já mostra a tensão, continua visível.
+- Não pede permissão perigosa, não usa internet, não tem serviço em segundo plano.
+
+### Detalhes técnicos
+
+| Item | Valor |
+|---|---|
+| Linguagem | Kotlin, views nativas (sem Compose, por causa do processador de entrada) |
+| Bibliotecas | Nenhuma além da biblioteca padrão do Kotlin |
+| Android mínimo | 6.0 (API 23) |
+| Tamanho do APK | Menos de 1 MB |
+| Permissões | Estado da rede; Bluetooth (só até o Android 11) |
+
+### Compilar
+
+Precisa do JDK 17 ou mais novo e do Android SDK (plataforma 34 e build-tools 34).
+
+```sh
+cd central-370z/launcher
+./gradlew assembleDebug
+# APK em app/build/outputs/apk/debug/app-debug.apk
+```
+
+O APK é assinado com a chave de depuração da máquina que compilou. Para instalar por cima uma versão compilada em outra máquina, desinstale a anterior antes.
+
+### Instalar
+
+- **Pela própria central:** copie o APK para um pendrive, ou baixe pelo navegador da central, e abra o arquivo. O Android pede para permitir a instalação de fonte desconhecida.
+- **Por ADB:** `adb install -r central-370z/apk/370z-home-0.1.apk`
+
+### Teste seguro, na ordem
+
+Com o carro parado.
+
+1. Instale e abra pelo ícone **370Z Home**. Ele ainda é um app comum: o botão Home volta para a tela de fábrica.
+2. Toque em **CarPlay**: precisa abrir o ZLINK.
+3. Teste os atalhos e a troca de dia/noite.
+4. Confira que ré, câmera, volume e ar-condicionado seguem iguais.
+5. Só então, se quiser, ligue *Oferecer este app como tela inicial* e escolha **Só uma vez** quando o Android perguntar.
+6. Use por alguns dias antes de escolher **Sempre**.
+
+### Desinstalar e recuperar
+
+- **Voltar à tela de fábrica:** nos ajustes do app, desligue *Oferecer este app como tela inicial*, ou use *Escolher a tela inicial*.
+- **Remover:** Configurações › Apps › 370Z Home › Desinstalar, ou `adb uninstall app.central370z`. A tela de fábrica volta sozinha.
+- **Se a tela inicial travar:** `adb uninstall app.central370z` pelo computador resolve sem tocar no sistema.
+
+### Problemas de conexão do CarPlay
+
+| Sintoma | O que tentar |
+|---|---|
+| iPhone não aparece | Parear o iPhone com o Bluetooth `CAR5365`; no iPhone, Ajustes › Geral › CarPlay |
+| Sem fio não conecta | Desligar o hotspot do iPhone e tentar de novo; no ZLINK, conferir *Default Connection Type* |
+| Só funciona com cabo | Testar as outras portas USB da central; usar cabo de dados original |
+| Não reconecta sozinho | No ZLINK, ligar *Background Connection* |
+| Travou no meio | No launcher: Ajustes › *Destravar a conexão* › Forçar parada, e abrir o CarPlay de novo |
+| ZLINK pede ativação | Ligar a central à internet e abrir o ZLINK; se persistir, é com o vendedor da central |
+
+Esta tabela é o ponto de partida; os itens ainda não foram confirmados nesta central.
+
+---
+
+## Próximos passos
+
+- Testar o CarPlay com o iPhone, sem fio e com cabo, e anotar o resultado aqui.
+- Rodar o diagnóstico por ADB para fechar o relatório de compatibilidade (API real, resolução, USB, áudio).
+- Testar o launcher na central e ajustar tamanhos à resolução real.
+- Depois: painel OBD2 opcional, ligado ao app Oficina OBD.
