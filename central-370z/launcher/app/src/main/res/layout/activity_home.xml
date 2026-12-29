@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/bg" android:fitsSystemWindows="true">
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="match_parent"
@@ -28,10 +27,25 @@
                 android:gravity="center_vertical" android:orientation="vertical">
                 <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:format12Hour="h:mm" android:format24Hour="HH:mm" android:includeFontPadding="false"
-                    android:textColor="@color/text" android:textSize="84sp" android:fontFamily="sans-serif-light" />
+                    android:textColor="@color/text" android:textSize="72sp" android:fontFamily="sans-serif-light" />
                 <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:format12Hour="EEEE, d MMM" android:format24Hour="EEEE, d MMM" android:layout_marginTop="4dp"
                     android:textColor="@color/text_muted" android:textSize="20sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="76dp"
+                    android:layout_marginTop="14dp" android:layout_marginEnd="14dp" android:orientation="horizontal">
+                    <ImageButton android:id="@+id/mediaPrev" android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginEnd="10dp" android:background="@drawable/bg_tile"
+                        android:padding="18dp" android:scaleType="fitCenter" android:src="@drawable/ic_prev"
+                        android:contentDescription="@string/media_prev" />
+                    <ImageButton android:id="@+id/mediaPlay" android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginEnd="10dp" android:background="@drawable/bg_tile"
+                        android:padding="18dp" android:scaleType="fitCenter" android:src="@drawable/ic_play"
+                        android:contentDescription="@string/media_play" />
+                    <ImageButton android:id="@+id/mediaNext" android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginEnd="10dp" android:background="@drawable/bg_tile"
+                        android:padding="18dp" android:scaleType="fitCenter" android:src="@drawable/ic_next"
+                        android:contentDescription="@string/media_next" />
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/carplayButton"

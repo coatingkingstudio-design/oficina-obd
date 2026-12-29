@@ -4,7 +4,7 @@ Projeto para a central Android **TL-QF8581 (4 GB + 64 GB, etiqueta `CP/Rotation`
 
 Objetivo: CarPlay confiável para uso diário e um launcher próprio com a cara do 370Z.
 
-**Estado:** a central já tem CarPlay licenciado (ZLINK). O launcher `370Z Home` está na versão 0.1: compila e passa no lint, mas **ainda não foi testado na central**. Nada foi instalado nem alterado nela.
+**Estado:** a central já tem CarPlay licenciado (ZLINK). O launcher `370Z Home` está na versão 0.2: compila e passa no lint, mas **ainda não foi testado na central**. Nada foi instalado nem alterado nela.
 
 ---
 
@@ -131,15 +131,16 @@ O `CP` na etiqueta `TL-QF8581/4+64G/CP/Rotation` **pode** indicar CarPlay de fá
 
 ## Launcher 370Z Home
 
-App Android em Kotlin, na pasta [`launcher/`](launcher/). APK pronto em [`apk/370z-home-0.1.apk`](apk/370z-home-0.1.apk).
+App Android em Kotlin, na pasta [`launcher/`](launcher/). APK pronto em [`apk/370z-home-0.2.apk`](apk/370z-home-0.2.apk).
 
 ### O que faz
 
 - **Botão de CarPlay** grande e vermelho: abre o ZLINK, que é quem fornece o CarPlay. O launcher acha o app sozinho pelo nome; segurar o botão deixa escolher outro.
+- **Música:** anterior, tocar/pausar e próxima, em botões grandes. Usa o botão de mídia do Android; se isso controla o som do CarPlay ainda precisa ser testado.
 - **Atalhos** de navegação, música e telefone (o primeiro toque pergunta qual app abrir; segurar troca), Bluetooth, Wi-Fi, todos os apps e ajustes.
 - **Indicadores** de Bluetooth ligado/desligado e de rede. Só aparecem quando o Android informa o estado.
 - **Dia e noite:** automático pelo relógio, sempre dia ou sempre noite.
-- **Abrir o CarPlay ao ligar o carro** (opcional, desligado de fábrica), com 4 segundos para cancelar.
+- **Abrir o CarPlay ao ligar o carro** (opcional, desligado de fábrica), com 2 segundos para cancelar.
 - **Animação de abertura** curta, opcional.
 - **Tela inicial opcional:** entra como app comum. Só é oferecido como tela inicial se você ligar isso nos ajustes do app, e o Android ainda pergunta qual usar. A tela de fábrica continua instalada.
 
@@ -156,7 +157,7 @@ App Android em Kotlin, na pasta [`launcher/`](launcher/). APK pronto em [`apk/37
 | Linguagem | Kotlin, views nativas (sem Compose, por causa do processador de entrada) |
 | Bibliotecas | Nenhuma além da biblioteca padrão do Kotlin |
 | Android mínimo | 6.0 (API 23) |
-| Tamanho do APK | Menos de 1 MB |
+| Tamanho do APK | Menos de 100 KB (versão otimizada) |
 | Permissões | Estado da rede; Bluetooth (só até o Android 11) |
 
 ### Compilar
@@ -165,8 +166,8 @@ Precisa do JDK 17 ou mais novo e do Android SDK (plataforma 34 e build-tools 34)
 
 ```sh
 cd central-370z/launcher
-./gradlew assembleDebug
-# APK em app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease
+# APK em app/build/outputs/apk/release/app-release.apk
 ```
 
 O APK é assinado com a chave de depuração da máquina que compilou. Para instalar por cima uma versão compilada em outra máquina, desinstale a anterior antes.
@@ -174,7 +175,7 @@ O APK é assinado com a chave de depuração da máquina que compilou. Para inst
 ### Instalar
 
 - **Pela própria central:** copie o APK para um pendrive, ou baixe pelo navegador da central, e abra o arquivo. O Android pede para permitir a instalação de fonte desconhecida.
-- **Por ADB:** `adb install -r central-370z/apk/370z-home-0.1.apk`
+- **Por ADB:** `adb install -r central-370z/apk/370z-home-0.2.apk`
 
 ### Teste seguro, na ordem
 

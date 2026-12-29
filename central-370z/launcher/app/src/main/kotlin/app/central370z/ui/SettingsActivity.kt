@@ -13,6 +13,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import app.central370z.R
+import app.central370z.apps.AppEntry
 import app.central370z.apps.AppRepository
 import app.central370z.prefs.Prefs
 
@@ -30,16 +31,22 @@ class SettingsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        refresh()
+    }
+
+    private var carPlay: AppEntry? = null
+
+    private fun refresh() = AppRepository.load(this) { apps ->
+        carPlay = AppRepository.carPlay(prefs, apps)
         build()
     }
 
     private fun build() {
         list.removeAllViews()
-        val carPlay = AppRepository.carPlay(this, prefs)
 
         header(R.string.set_section_carplay)
         action(getString(R.string.set_carplay_app), carPlay?.label ?: getString(R.string.carplay_missing)) {
-            AppPicker.show(this, getString(R.string.pick_carplay), allowClear = true) { prefs.setApp(Prefs.Slot.CARPLAY, it?.component); build() }
+            AppPicker.show(this, getString(R.string.pick_carplay), allowClear = true) { prefs.setApp(Prefs.Slot.CARPLAY, it?.component); refresh() }
         }
         toggle(R.string.set_auto, R.string.set_auto_hint, prefs.autoCarPlay) { prefs.autoCarPlay = it }
         action(getString(R.string.set_repair), getString(R.string.set_repair_hint)) {

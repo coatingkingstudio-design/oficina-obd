@@ -50,4 +50,7 @@
     <string name="set_system_hint">Os ajustes da própria central.</string>
     <string name="set_about">Sobre</string>
     <string name="set_about_text">Versão %1$s. Uma tela inicial para a central. O CarPlay em si é fornecido pelo app de CarPlay que já vem instalado nela.</string>
+    <string name="media_prev">Música anterior</string>
+    <string name="media_play">Tocar ou pausar</string>
+    <string name="media_next">Próxima música</string>
 </resources>

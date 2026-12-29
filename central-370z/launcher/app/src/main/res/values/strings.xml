@@ -53,4 +53,7 @@
     <string name="set_system_hint">The head unit\'s own settings.</string>
     <string name="set_about">About</string>
     <string name="set_about_text">Version %1$s. A home screen for the head unit. CarPlay itself is provided by the CarPlay app already installed on it.</string>
+    <string name="media_prev">Previous track</string>
+    <string name="media_play">Play or pause</string>
+    <string name="media_next">Next track</string>
 </resources>

@@ -22,13 +22,20 @@ class AppsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        val apps = AppRepository.launchable(this)
+        AppRepository.load(this) { apps -> show(apps) }
+    }
+
+    private var shown: List<AppEntry>? = null
+
+    private fun show(apps: List<AppEntry>) {
+        if (apps === shown) return          // mesma lista: não redesenha nem perde a posição
+        shown = apps
         val grid = findViewById<GridView>(R.id.appsGrid)
         grid.adapter = object : ArrayAdapter<AppEntry>(this, R.layout.item_app, R.id.appLabel, apps) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = super.getView(position, convertView, parent)
                 view.findViewById<TextView>(R.id.appLabel).text = apps[position].label
-                view.findViewById<ImageView>(R.id.appIcon).setImageDrawable(apps[position].icon)
+                AppRepository.icon(view.findViewById<ImageView>(R.id.appIcon), apps[position].component)
                 return view
             }
         }

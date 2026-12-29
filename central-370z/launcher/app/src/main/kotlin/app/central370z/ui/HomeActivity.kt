@@ -4,11 +4,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
@@ -36,6 +38,13 @@ class HomeActivity : BaseActivity() {
         }
     }
 
+    private val packageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, intent: Intent) {
+            AppRepository.invalidate()
+            if (resumed) refreshCarPlay()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
@@ -47,6 +56,18 @@ class HomeActivity : BaseActivity() {
         }
         findViewById<View>(R.id.autoBanner).setOnClickListener { cancelAuto() }
         buildDock()
+        mediaButton(R.id.mediaPrev, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        mediaButton(R.id.mediaPlay, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+        mediaButton(R.id.mediaNext, KeyEvent.KEYCODE_MEDIA_NEXT)
+
+        val packages = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        }
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(packageReceiver, packages, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(packageReceiver, packages)
 
         val filter = IntentFilter(Intent.ACTION_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -64,7 +85,12 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
-        carPlay = AppRepository.carPlay(this, prefs)
+        renderStatus()
+        refreshCarPlay()
+    }
+
+    private fun refreshCarPlay() = AppRepository.load(this) { apps ->
+        carPlay = AppRepository.carPlay(prefs, apps)
         renderStatus()
     }
 
@@ -76,6 +102,7 @@ class HomeActivity : BaseActivity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(screenReceiver) }
+        runCatching { unregisterReceiver(packageReceiver) }
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -83,6 +110,13 @@ class HomeActivity : BaseActivity() {
     // Como tela inicial, o botão Voltar não deve fechar o launcher.
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() { cancelAuto() }
+
+    /** Botão de mídia do Android: quem estiver tocando responde. Não exige permissão. */
+    private fun mediaButton(id: Int, key: Int) = findViewById<View>(id).setOnClickListener {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
+    }
 
     // ---------- Atalhos ----------
 
@@ -111,16 +145,15 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun openSlot(slot: Prefs.Slot, title: Int) {
-        val entry = AppRepository.chosen(this, prefs, slot)
-        if (entry == null) pick(slot, getString(title))
-        else if (!AppRepository.launch(this, entry.component)) toast(R.string.open_failed)
+        // Abre direto pelo nome guardado, sem esperar a lista de apps.
+        val saved = prefs.app(slot)
+        if (saved == null || !AppRepository.launch(this, saved)) pick(slot, getString(title))
     }
 
     private fun pick(slot: Prefs.Slot, title: CharSequence) {
         AppPicker.show(this, getString(R.string.pick_title, title), allowClear = slot == Prefs.Slot.CARPLAY) { entry ->
             prefs.setApp(slot, entry?.component)
-            carPlay = AppRepository.carPlay(this, prefs)
-            renderStatus()
+            refreshCarPlay()
             if (slot != Prefs.Slot.CARPLAY && entry != null) AppRepository.launch(this, entry.component)
         }
     }
@@ -135,27 +168,31 @@ class HomeActivity : BaseActivity() {
 
     private fun openCarPlay() {
         cancelAuto()
-        val entry = carPlay ?: AppRepository.carPlay(this, prefs)
-        if (entry == null) pick(Prefs.Slot.CARPLAY, getString(R.string.pick_carplay))
-        else if (!AppRepository.launch(this, entry.component)) toast(R.string.open_failed)
+        AppRepository.load(this) { apps ->
+            val entry = AppRepository.carPlay(prefs, apps)
+            if (entry == null) pick(Prefs.Slot.CARPLAY, getString(R.string.pick_carplay))
+            else if (!AppRepository.launch(this, entry.component)) toast(R.string.open_failed)
+        }
     }
 
     /** Abre o app de CarPlay sozinho, com alguns segundos para cancelar. Uma vez por boot, ou a cada vez que a tela acorda. */
     private fun scheduleAutoCarPlay(force: Boolean) {
-        if (!prefs.autoCarPlay || pendingAuto != null) return
-        val entry = AppRepository.carPlay(this, prefs) ?: return
-        val boot = bootCount()
-        if (!force && boot != -1 && prefs.lastAutoBoot == boot) return
-        val banner = findViewById<TextView>(R.id.autoBanner)
-        banner.text = getString(R.string.auto_banner, entry.label)
-        banner.visibility = View.VISIBLE
-        val task = Runnable {
-            pendingAuto = null
-            banner.visibility = View.GONE
-            if (resumed && AppRepository.launch(this, entry.component) && boot != -1) prefs.lastAutoBoot = boot
+        if (!prefs.autoCarPlay) return
+        AppRepository.load(this) { apps ->
+            val entry = AppRepository.carPlay(prefs, apps) ?: return@load
+            val boot = bootCount()
+            if (isDestroyed || pendingAuto != null || (!force && boot != -1 && prefs.lastAutoBoot == boot)) return@load
+            val banner = findViewById<TextView>(R.id.autoBanner)
+            banner.text = getString(R.string.auto_banner, entry.label)
+            banner.visibility = View.VISIBLE
+            val task = Runnable {
+                pendingAuto = null
+                banner.visibility = View.GONE
+                if (resumed && AppRepository.launch(this, entry.component) && boot != -1) prefs.lastAutoBoot = boot
+            }
+            pendingAuto = task
+            handler.postDelayed(task, AUTO_DELAY_MS)
         }
-        pendingAuto = task
-        handler.postDelayed(task, AUTO_DELAY_MS)
     }
 
     private fun cancelAuto() {
@@ -206,12 +243,12 @@ class HomeActivity : BaseActivity() {
         splash.visibility = View.VISIBLE
         splash.alpha = 1f
         mark.alpha = 0f; mark.scaleX = 0.92f; mark.scaleY = 0.92f
-        mark.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(450).withEndAction {
-            splash.animate().alpha(0f).setStartDelay(350).setDuration(300).withEndAction { splash.visibility = View.GONE }
+        mark.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).withEndAction {
+            splash.animate().alpha(0f).setStartDelay(80).setDuration(180).withEndAction { splash.visibility = View.GONE }
         }
     }
 
     private fun toast(text: Int) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
-    private companion object { const val AUTO_DELAY_MS = 4000L }
+    private companion object { const val AUTO_DELAY_MS = 2000L }
 }
