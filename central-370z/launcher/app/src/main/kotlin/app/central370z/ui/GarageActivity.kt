@@ -25,6 +25,7 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import app.central370z.R
 import app.central370z.apps.AppRepository
+import app.central370z.audio.Sound
 import app.central370z.prefs.Prefs
 
 /**
@@ -58,6 +59,7 @@ class GarageActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        Sound.apply(applicationContext)
         web = WebView(this)
         web.setBackgroundColor(0xFF000000.toInt())
         web.settings.apply {
@@ -204,6 +206,9 @@ class GarageActivity : Activity() {
             audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
             audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
         }
+
+        @JavascriptInterface fun soundState() = Sound.state(applicationContext)
+        @JavascriptInterface fun soundSet(key: String, value: Int) = runOnUiThread { Sound.set(applicationContext, key, value) }
 
         @JavascriptInterface fun gps() = hasGps()
         @JavascriptInterface fun askGps() = runOnUiThread {

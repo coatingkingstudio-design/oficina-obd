@@ -11,8 +11,8 @@ android {
         applicationId = "app.central370z"
         minSdk = 23            // cobre a central mesmo que o Android real seja mais antigo que o informado
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
     }
     buildTypes {
         release {

@@ -3,6 +3,8 @@
 
     <!-- Leitura de rede e Bluetooth. Localização: só para saber a velocidade e esconder o vídeo andando.
          O app não tem permissão de internet. -->
+    <!-- Mesa de som. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />

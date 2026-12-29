@@ -138,6 +138,7 @@ App Android em Kotlin, na pasta [`launcher/`](launcher/). A versão 0.3 mostra u
 - **Garagem** com fotos do carro em cinco ângulos, por arraste ou setas.
 - **Três mostradores:** relógio, cronômetro e tempo de tela ligada. Nenhum é leitura do carro.
 - **CarPlay** (abre o ZLINK), Mapas, Música e botões de mídia.
+- **Mesa de som** (0.4): volume, grave, médio, agudo, reforço de até 6 dB e quatro ajustes prontos. Usa o equalizador do Android na saída geral, que cada central aceita ou recusa; falta testar nesta, inclusive com o som do CarPlay.
 - **Vídeo local**, só enquanto o GPS não indica movimento. Acima de uns 5 mph a imagem some e o áudio continua. Sem sinal de GPS (garagem fechada) o app não sabe se o carro anda.
 - **Ficha do Z** (números de fábrica), anotações de peças e manutenção, cor de destaque.
 - **Apps** e **Ajustes** (abrir o CarPlay ao ligar, animação, tela inicial opcional).
@@ -154,7 +155,7 @@ App Android em Kotlin, na pasta [`launcher/`](launcher/). A versão 0.3 mostra u
 | Linguagem | Kotlin; tela principal em HTML num WebView |
 | Bibliotecas | Nenhuma além da biblioteca padrão do Kotlin |
 | Android mínimo | 6.0 (API 23); o layout precisa de um WebView razoavelmente recente |
-| Permissões | Localização (só para a velocidade); estado da rede; Bluetooth (só até o Android 11) |
+| Permissões | Localização (só para a velocidade); ajustes de áudio; estado da rede; Bluetooth (só até o Android 11) |
 
 Antes de compilar, gere a página com as fotos (`s0`, `s1`, `s3`, `s4`, `s6`.webp, carro com fundo transparente):
 
@@ -177,7 +178,7 @@ O APK é assinado com a chave de depuração da máquina que compilou. Para inst
 ### Instalar
 
 - **Pela própria central:** copie o APK para um pendrive, ou baixe pelo navegador da central, e abra o arquivo. O Android pede para permitir a instalação de fonte desconhecida.
-- **Por ADB:** `adb install -r 370z-home-0.3.apk`
+- **Por ADB:** `adb install -r 370z-home-0.4.apk`
 
 ### Teste seguro, na ordem
 

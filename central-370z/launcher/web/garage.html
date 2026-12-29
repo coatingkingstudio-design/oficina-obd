@@ -27,7 +27,7 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:52px;paddin
 .badge+#clock{margin-left:10px}
 main{flex:1;min-height:0;position:relative}
 .view{position:absolute;top:0;bottom:0;left:0;right:0;padding:0 12px 10px;display:grid;gap:12px}
-nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:0 12px 12px}
+nav{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:0 12px 12px}
 nav button{min-height:60px;padding:0 4px}
 
 #garage{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
@@ -55,6 +55,19 @@ nav button{min-height:60px;padding:0 4px}
 .head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .head h1{font-size:22px;margin-right:auto}
 .sub{grid-template-rows:auto minmax(0,1fr)}
+#sound{grid-template-rows:auto minmax(0,1fr) auto}
+.mixer{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;min-height:0}
+.strip{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;background:var(--panel);border-radius:18px;padding:10px 4px}
+.strip span{font-weight:700;font-size:15px}
+.strip output{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.fader{flex:1;min-height:60px;width:100%;max-width:110px;position:relative;touch-action:none;cursor:pointer}
+.fader:before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:6px;margin-left:-3px;border-radius:3px;background:var(--line)}
+.fader i{position:absolute;left:50%;width:56px;height:28px;margin:-14px 0 0 -28px;border-radius:8px;background:linear-gradient(var(--acc),var(--deep));border:1px solid #fff5;top:50%}
+.fader i:after{content:"";position:absolute;left:8px;right:8px;top:12px;height:2px;background:#fff}
+.fader.off{opacity:.3}
+.presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.presets p{width:100%;text-align:center;color:var(--mut);font-size:13px}
+
 .specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .spec{background:var(--panel2);border-radius:16px;padding:14px;border-left:4px solid var(--acc)}
 .spec small{color:var(--mut);display:block;font-size:13px}
@@ -155,6 +168,18 @@ nav button{min-height:60px;padding:0 4px}
       </div>
     </section>
 
+    <section class="view" id="sound" hidden>
+      <div class="head"><h1>Mesa de som</h1><button type="button" data-home>Voltar</button></div>
+      <div class="mixer" id="mixer"></div>
+      <div class="presets">
+        <button type="button" data-preset="0,0,0">Normal</button>
+        <button type="button" data-preset="6,0,1">Mais grave</button>
+        <button type="button" data-preset="0,0,5">Mais agudo</button>
+        <button type="button" data-preset="-2,4,2">Voz</button>
+        <p id="soundNote"></p>
+      </div>
+    </section>
+
     <section class="view sub" id="specs" hidden>
       <div class="head"><h1>Ficha do Z</h1><button type="button" data-home>Voltar</button></div>
       <div class="panel">
@@ -180,6 +205,7 @@ nav button{min-height:60px;padding:0 4px}
     </section>
   </main>
   <nav id="nav">
+    <button type="button" id="openSound">Som</button>
     <button type="button" id="openVideo">Vídeo</button>
     <button type="button" id="openSpecs">Ficha do Z</button>
     <button type="button" id="openMine">Meu Z</button>
@@ -209,6 +235,7 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
 }
+const demoSound = { eq: true, canBoost: true, vol: 9, volMax: 15, bass: 0, mid: 0, treble: 0, boost: 0 };
 // In the car the app provides window.Z. In a browser this stand-in only says what would open.
 const Z = window.Z || {
   carplay: function () { toast('No carro: abre o ZLINK com o CarPlay'); },
@@ -218,6 +245,8 @@ const Z = window.Z || {
   settings: function () { toast('No carro: abre os ajustes'); },
   media: function () { toast('No carro: controla o que estiver tocando'); },
   choose: function () { toast('No carro: troca o app desse botão'); },
+  soundState: function () { return JSON.stringify(demoSound); },
+  soundSet: function (k, v) { demoSound[k] = v; },
   gps: function () { return true; },
   askGps: function () {},
   autoCarPlay: function () { return false; },
@@ -235,7 +264,7 @@ window.addEventListener('resize', layout);
 
 function show(view) {
   state.view = view;
-  ['garage', 'video', 'specs', 'mine'].forEach(function (id) { $('#' + id).hidden = id !== view; });
+  ['garage', 'video', 'sound', 'specs', 'mine'].forEach(function (id) { $('#' + id).hidden = id !== view; });
   $('#nav').hidden = view !== 'garage';
   paint();
 }
@@ -359,6 +388,62 @@ window.zAuto = function () {
   autoTimer = setTimeout(function () { cancelAuto(); Z.carplay(); }, 3500);
 };
 $('#auto').onclick = cancelAuto;
+
+/* ---------- sound mixer ---------- */
+const STRIPS = [['vol', 'Volume'], ['bass', 'Grave'], ['mid', 'Médio'], ['treble', 'Agudo'], ['boost', 'Reforço']];
+let sound = {};
+function range(key) { return key === 'vol' ? [0, sound.volMax] : key === 'boost' ? [0, 6] : [-10, 10]; }
+function works(key) { return key === 'vol' || (key === 'boost' ? sound.canBoost : sound.eq); }
+function paintStrip(key) {
+  const r = range(key), v = sound[key], el = $('[data-strip="' + key + '"]');
+  const part = (v - r[0]) / (r[1] - r[0] || 1);
+  el.querySelector('i').style.top = 'calc(14px + ' + (1 - part) + ' * (100% - 28px))';
+  el.querySelector('output').textContent = key === 'vol' ? Math.round(part * 100) + '%' : (v > 0 ? '+' : '') + v + ' dB';
+  el.querySelector('.fader').setAttribute('aria-valuenow', v);
+}
+function setSound(key, v) {
+  const r = range(key);
+  v = Math.max(r[0], Math.min(r[1], Math.round(v)));
+  if (v === sound[key]) return;
+  sound[key] = v;
+  Z.soundSet(key, v);
+  paintStrip(key);
+}
+STRIPS.forEach(function (s) {
+  const key = s[0], el = document.createElement('div');
+  el.className = 'strip';
+  el.dataset.strip = key;
+  el.innerHTML = '<span>' + s[1] + '</span><div class="fader" role="slider" aria-label="' + s[1] + '"><i></i></div><output></output>';
+  const fader = el.querySelector('.fader');
+  function move(e) {
+    if (!works(key)) return;
+    const box = fader.getBoundingClientRect(), r = range(key);
+    const part = 1 - (e.clientY - box.top - 14) / (box.height - 28);
+    setSound(key, r[0] + part * (r[1] - r[0]));
+  }
+  fader.onpointerdown = function (e) { fader.setPointerCapture(e.pointerId); move(e); };
+  fader.onpointermove = function (e) { if (fader.hasPointerCapture(e.pointerId)) move(e); };
+  $('#mixer').appendChild(el);
+});
+function openSound() {
+  sound = JSON.parse(Z.soundState());
+  show('sound');
+  STRIPS.forEach(function (s) {
+    $('[data-strip="' + s[0] + '"] .fader').classList.toggle('off', !works(s[0]));
+    paintStrip(s[0]);
+  });
+  $$('[data-preset]').forEach(function (b) { b.disabled = !sound.eq; });
+  $('#soundNote').textContent = sound.eq
+    ? 'Se mexer e o som não mudar, essa fonte passa por fora do equalizador.'
+    : 'Essa central não deixou o app equalizar. Use o equalizador de fábrica (em Apps).';
+}
+$('#openSound').onclick = openSound;
+$$('[data-preset]').forEach(function (b) {
+  b.onclick = function () {
+    const v = b.dataset.preset.split(',').map(Number);
+    ['bass', 'mid', 'treble'].forEach(function (key, i) { setSound(key, v[i]); });
+  };
+});
 
 /* ---------- Ficha and Meu Z ---------- */
 $('#openSpecs').onclick = function () { show('specs'); };
