@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Só leitura de estado: rede e Bluetooth ligado/desligado. Nenhuma permissão perigosa. -->
+    <!-- Leitura de rede e Bluetooth. Localização: só para saber a velocidade e esconder o vídeo andando.
+         O app não tem permissão de internet. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
 
@@ -25,11 +29,11 @@
 
         <!-- Entra como app comum, com ícone. Não vira tela inicial sozinho. -->
         <activity
-            android:name=".ui.HomeActivity"
+            android:name=".ui.GarageActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="keyboard|keyboardHidden|navigation">
+            android:screenOrientation="unspecified"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -40,7 +44,7 @@
              e mesmo assim o Android pergunta qual tela inicial usar. O launcher original continua instalado. -->
         <activity-alias
             android:name=".HomeAlias"
-            android:targetActivity=".ui.HomeActivity"
+            android:targetActivity=".ui.GarageActivity"
             android:enabled="false"
             android:exported="true">
             <intent-filter>

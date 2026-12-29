@@ -131,34 +131,36 @@ O `CP` na etiqueta `TL-QF8581/4+64G/CP/Rotation` **pode** indicar CarPlay de fá
 
 ## Launcher 370Z Home
 
-App Android em Kotlin, na pasta [`launcher/`](launcher/). APK pronto em [`apk/370z-home-0.2.apk`](apk/370z-home-0.2.apk).
+App Android em Kotlin, na pasta [`launcher/`](launcher/). A versão 0.3 mostra uma página local ([`launcher/web/garage.html`](launcher/web/garage.html)) num WebView, sem internet. O APK 0.3 leva as fotos do carro e por isso **não** fica neste repositório, que é público. O [`apk/370z-home-0.2.apk`](apk/370z-home-0.2.apk) é a versão anterior, sem fotos.
 
-### O que faz
+### O que faz (0.3)
 
-- **Botão de CarPlay** grande e vermelho: abre o ZLINK, que é quem fornece o CarPlay. O launcher acha o app sozinho pelo nome; segurar o botão deixa escolher outro.
-- **Música:** anterior, tocar/pausar e próxima, em botões grandes. Usa o botão de mídia do Android; se isso controla o som do CarPlay ainda precisa ser testado.
-- **Atalhos** de navegação, música e telefone (o primeiro toque pergunta qual app abrir; segurar troca), Bluetooth, Wi-Fi, todos os apps e ajustes.
-- **Indicadores** de Bluetooth ligado/desligado e de rede. Só aparecem quando o Android informa o estado.
-- **Dia e noite:** automático pelo relógio, sempre dia ou sempre noite.
-- **Abrir o CarPlay ao ligar o carro** (opcional, desligado de fábrica), com 2 segundos para cancelar.
-- **Animação de abertura** curta, opcional.
-- **Tela inicial opcional:** entra como app comum. Só é oferecido como tela inicial se você ligar isso nos ajustes do app, e o Android ainda pergunta qual usar. A tela de fábrica continua instalada.
+- **Garagem** com fotos do carro em cinco ângulos, por arraste ou setas.
+- **Três mostradores:** relógio, cronômetro e tempo de tela ligada. Nenhum é leitura do carro.
+- **CarPlay** (abre o ZLINK), Mapas, Música e botões de mídia.
+- **Vídeo local**, só enquanto o GPS não indica movimento. Acima de uns 5 mph a imagem some e o áudio continua. Sem sinal de GPS (garagem fechada) o app não sabe se o carro anda.
+- **Ficha do Z** (números de fábrica), anotações de peças e manutenção, cor de destaque.
+- **Apps** e **Ajustes** (abrir o CarPlay ao ligar, animação, tela inicial opcional).
 
 ### O que não faz, de propósito
 
-- Não implementa CarPlay nem desenha uma imitação dele.
-- Não mostra tensão da bateria nem dado do carro: a barra de status de fábrica, que já mostra a tensão, continua visível.
-- Não pede permissão perigosa, não usa internet, não tem serviço em segundo plano.
+- Não implementa CarPlay nem muda a tela do CarPlay, que é desenhada pelo iPhone.
+- Não mostra dado do carro e não usa internet.
 
 ### Detalhes técnicos
 
 | Item | Valor |
 |---|---|
-| Linguagem | Kotlin, views nativas (sem Compose, por causa do processador de entrada) |
+| Linguagem | Kotlin; tela principal em HTML num WebView |
 | Bibliotecas | Nenhuma além da biblioteca padrão do Kotlin |
-| Android mínimo | 6.0 (API 23) |
-| Tamanho do APK | Menos de 100 KB (versão otimizada) |
-| Permissões | Estado da rede; Bluetooth (só até o Android 11) |
+| Android mínimo | 6.0 (API 23); o layout precisa de um WebView razoavelmente recente |
+| Permissões | Localização (só para a velocidade); estado da rede; Bluetooth (só até o Android 11) |
+
+Antes de compilar, gere a página com as fotos (`s0`, `s1`, `s3`, `s4`, `s6`.webp, carro com fundo transparente):
+
+```sh
+python3 central-370z/launcher/web/build.py PASTA_DAS_FOTOS
+```
 
 ### Compilar
 
@@ -175,7 +177,7 @@ O APK é assinado com a chave de depuração da máquina que compilou. Para inst
 ### Instalar
 
 - **Pela própria central:** copie o APK para um pendrive, ou baixe pelo navegador da central, e abra o arquivo. O Android pede para permitir a instalação de fonte desconhecida.
-- **Por ADB:** `adb install -r central-370z/apk/370z-home-0.2.apk`
+- **Por ADB:** `adb install -r 370z-home-0.3.apk`
 
 ### Teste seguro, na ordem
 
@@ -183,7 +185,7 @@ Com o carro parado.
 
 1. Instale e abra pelo ícone **370Z Home**. Ele ainda é um app comum: o botão Home volta para a tela de fábrica.
 2. Toque em **CarPlay**: precisa abrir o ZLINK.
-3. Teste os atalhos e a troca de dia/noite.
+3. Teste Mapas, Música e os botões de mídia. Toque em **Vídeo**, permita a localização e escolha um arquivo.
 4. Confira que ré, câmera, volume e ar-condicionado seguem iguais.
 5. Só então, se quiser, ligue *Oferecer este app como tela inicial* e escolha **Só uma vez** quando o Android perguntar.
 6. Use por alguns dias antes de escolher **Sempre**.

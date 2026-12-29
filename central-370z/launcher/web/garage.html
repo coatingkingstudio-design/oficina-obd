@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>370Z Home — demo</title>
+<meta name="claude:search" content="Tela inicial de multimídia para um 370Z azul: fotos do carro, botão CarPlay, mostradores com relógio e cronômetro, ficha técnica, vídeo local e anotações.">
+<style>
+:root{--bg:#05070b;--panel:#10141d;--panel2:#181e2b;--line:#252d3f;--ink:#f3f5fa;--mut:#98a2b8;--acc:#3f68f5;--deep:#10237a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--ink);font-family:Roboto,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
+button,label.btn{font:inherit;color:inherit;border:1px solid var(--line);background:linear-gradient(#1c2333,#131823);border-radius:14px;min-width:48px;min-height:48px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active,label.btn:active{background:var(--deep)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4}
+button.on{border-color:var(--acc);background:var(--deep)}
+[hidden]{display:none!important}
+svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{fill:currentColor;stroke:none}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;background:var(--bg)}
+header{flex:none;display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 16px}
+.sign{font-size:20px;font-weight:800;font-style:italic;letter-spacing:.05em}
+.sign i{color:#e0182f}
+.sign span{font-weight:500;font-style:normal;color:var(--mut);font-size:15px}
+.badge{margin-left:auto;font-size:13px;font-weight:700;border-radius:99px;padding:7px 14px;background:#7a1020}
+#clock{margin-left:auto;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.badge+#clock{margin-left:10px}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;top:0;bottom:0;left:0;right:0;padding:0 12px 10px;display:grid;gap:12px}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:0 12px 12px}
+nav button{min-height:60px;padding:0 4px}
+
+#garage{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.stage{position:relative;min-width:0;min-height:0;border-radius:22px;overflow:hidden;touch-action:pan-y;border:1px solid var(--line);background:radial-gradient(70% 45% at 50% 68%,var(--deep),transparent 72%),repeating-linear-gradient(115deg,#ffffff05 0 2px,transparent 2px 9px),linear-gradient(#131926,#05070b 80%)}
+.stage .ring{position:absolute;left:7%;right:7%;top:61%;height:19%;border-radius:50%;border:2px solid var(--acc);opacity:.45}
+.stage img{position:absolute;top:6%;left:1%;width:98%;height:76%;object-fit:contain;pointer-events:none}
+.stage .arrow{position:absolute;bottom:10px;width:64px;height:56px;padding:0}
+#prev{left:10px}#next{right:10px}
+.angle{position:absolute;left:84px;right:84px;bottom:10px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+.cockpit{display:grid;grid-template-rows:auto minmax(64px,1fr) auto auto;gap:10px;min-width:0;min-height:0}
+.pods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center}
+.pod{width:100%;max-width:112px;aspect-ratio:1;border-radius:50%;padding:0;flex-direction:column;gap:0;border:3px solid #3a4258;background:radial-gradient(circle,#0b0d12 56%,#1a0d08 70%,#05070b);box-shadow:inset 0 0 18px #ff6a1a55;color:#ff9a4d;min-height:0}
+.pod b{font-size:21px;font-variant-numeric:tabular-nums}
+.pod small{font-size:11px;color:var(--mut);font-weight:600}
+.carplay{flex-direction:column;gap:4px;font-size:30px;font-weight:800;border:0;border-radius:22px;background:linear-gradient(150deg,var(--acc),var(--deep) 75%);min-height:64px}
+.carplay svg{width:44px;height:44px}
+.carplay small{font-size:14px;font-weight:500;opacity:.85}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two button{min-height:56px}
+.media{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
+.media button{min-height:56px}
+
+.panel{background:var(--panel);border-radius:22px;padding:14px;overflow:auto;min-height:0}
+.head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.head h1{font-size:22px;margin-right:auto}
+.sub{grid-template-rows:auto minmax(0,1fr)}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.spec{background:var(--panel2);border-radius:16px;padding:14px;border-left:4px solid var(--acc)}
+.spec small{color:var(--mut);display:block;font-size:13px}
+.spec b{font-size:30px;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:13px;padding-top:12px;line-height:1.5}
+.add{display:flex;gap:8px;margin-bottom:10px}
+.add input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font:inherit}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.colors button{min-height:110px;flex-direction:column}
+.colors i{width:44px;height:44px;border-radius:50%}
+
+#video{grid-template-rows:minmax(0,1fr) auto}
+.screen{position:relative;background:#000;border-radius:22px;overflow:hidden;min-height:0}
+.screen video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+.msg{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;background:#0a0d14}
+.msg p{max-width:38ch;color:var(--mut);line-height:1.45}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.pbar button,.pbar label.btn{min-height:56px}
+.filein{position:absolute;width:1px;height:1px;opacity:0}
+#miniaudio{position:absolute;left:12px;top:12px;z-index:3;background:var(--deep)}
+
+#toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:8;background:#111a33;border:1px solid var(--acc);border-radius:14px;padding:12px 18px;width:max-content;max-width:90%;text-align:center}
+#auto{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:8;background:var(--acc);white-space:nowrap}
+#splash{position:absolute;top:0;bottom:0;left:0;right:0;z-index:10;background:radial-gradient(60% 45% at 50% 55%,var(--deep),#000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:out 2.4s forwards}
+#splash img{width:82%;max-height:55%;object-fit:contain;animation:roll 1.4s cubic-bezier(.15,.75,.2,1) both}
+#splash b{font-size:56px;font-style:italic;letter-spacing:.14em}
+#splash b i{color:#e0182f}
+#splash span{color:var(--mut);letter-spacing:.3em;font-size:14px}
+@keyframes roll{from{transform:translateX(120%)}}
+@keyframes out{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+.port #garage{grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.port .sign span{display:none}
+.narrow nav{grid-template-columns:repeat(3,1fr)}
+.short .pod{max-width:88px}
+.short .pod b{font-size:18px}
+.short .carplay{flex-direction:row;font-size:24px;gap:12px}
+.short .carplay svg{width:32px;height:32px}
+.short .carplay small{display:none}
+.short .view{gap:8px}
+.short .cockpit{gap:8px}
+.short .two button,.short .media button{min-height:50px}
+.short nav button{min-height:52px}
+@media (prefers-reduced-motion:reduce){#splash img{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="sign">370<i>Z</i> <span>Sport · 6MT</span></div>
+    <div class="badge" id="rolling" hidden>Andando · vídeo bloqueado</div>
+    <div id="clock"></div>
+  </header>
+  <main>
+    <section class="view" id="garage">
+      <div class="stage" id="stage">
+        <div class="ring"></div>
+        <img id="car" alt="Meu Nissan 370Z azul">
+        <button id="miniaudio" type="button" hidden></button>
+        <button class="arrow" id="prev" type="button" aria-label="Ângulo anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="angle" id="angle"></div>
+        <button class="arrow" id="next" type="button" aria-label="Próximo ângulo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="cockpit">
+        <div class="pods">
+          <button class="pod" type="button" id="podClock"><b id="pClock"></b><small id="pDay"></small></button>
+          <button class="pod" type="button" id="podWatch"><b id="pWatch">0:00</b><small id="pWatchL">cronômetro</small></button>
+          <button class="pod" type="button" id="podOn"><b id="pOn">0:00</b><small>tela ligada</small></button>
+        </div>
+        <button class="carplay" type="button" data-do="carplay"><svg viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4zM7 19v1.5M17 19v1.5"/></svg>CarPlay<small>abre o ZLINK</small></button>
+        <div class="two">
+          <button type="button" data-do="maps"><svg class="f" viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg>Mapas</button>
+          <button type="button" data-do="music"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg>Música</button>
+        </div>
+        <div class="media">
+          <button type="button" data-media="prev" aria-label="Faixa anterior"><svg class="f" viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5l-9.5 7L19 19z"/></svg></button>
+          <button type="button" data-media="toggle" aria-label="Tocar ou pausar"><svg class="f" viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM14 5h2.5v14H14zM18.5 5H21v14h-2.5z"/></svg></button>
+          <button type="button" data-media="next" aria-label="Próxima faixa"><svg class="f" viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.5zM5 5l9.500 7L5 19z"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="video" hidden>
+      <div class="screen">
+        <video id="vid" playsinline disablepictureinpicture preload="auto"></video>
+        <div class="msg" id="msg">
+          <p id="msgText"></p>
+          <label class="btn">Escolher vídeo<input class="filein" type="file" accept="video/*" data-pick></label>
+        </div>
+      </div>
+      <div class="pbar">
+        <button type="button" id="play">Tocar</button>
+        <label class="btn">Outro vídeo<input class="filein" type="file" accept="video/*" data-pick></label>
+        <button type="button" id="close">Fechar vídeo</button>
+        <button type="button" data-do="maps">Mapas</button>
+        <button type="button" data-home>Garagem</button>
+      </div>
+    </section>
+
+    <section class="view sub" id="specs" hidden>
+      <div class="head"><h1>Ficha do Z</h1><button type="button" data-home>Voltar</button></div>
+      <div class="panel">
+        <div class="specs">
+          <div class="spec"><small>Motor</small><b>3.7 L</b> V6 DOHC</div>
+          <div class="spec"><small>Potência</small><b>332</b> hp</div>
+          <div class="spec"><small>Torque</small><b>270</b> lb-ft</div>
+          <div class="spec"><small>Câmbio</small><b>6MT</b> SynchroRev Match</div>
+          <div class="spec"><small>Tração</small><b>RWD</b> traseira</div>
+        </div>
+        <p class="note">Números de fábrica do 370Z 2017. Não são leituras do seu carro.</p>
+      </div>
+    </section>
+
+    <section class="view sub" id="mine" hidden>
+      <div class="head">
+        <button type="button" data-tab="parts">Peças</button>
+        <button type="button" data-tab="service">Manutenção</button>
+        <button type="button" data-tab="color">Cor</button>
+        <button type="button" data-home>Voltar</button>
+      </div>
+      <div class="panel" id="sheet"></div>
+    </section>
+  </main>
+  <nav id="nav">
+    <button type="button" id="openVideo">Vídeo</button>
+    <button type="button" id="openSpecs">Ficha do Z</button>
+    <button type="button" id="openMine">Meu Z</button>
+    <button type="button" data-do="apps">Apps</button>
+    <button type="button" data-do="settings">Ajustes</button>
+  </nav>
+  <div id="toast" role="status" hidden></div>
+  <button type="button" id="auto" hidden>Abrindo CarPlay… toque para cancelar</button>
+  <div id="splash"><img id="splashCar" alt=""><b>370<i>Z</i></b><span>3.7 V6 · 6MT</span></div>
+</div>
+
+<script>
+'use strict';
+const PHOTOS = /*PHOTOS*/[];
+const $ = function (s) { return document.querySelector(s); };
+const $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+const app = $('#app'), vid = $('#vid');
+const store = {
+  get: function (k, d) { try { const v = localStorage.getItem('zc-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('zc-' + k, JSON.stringify(v)); } catch (e) { /* preview without storage */ } }
+};
+let toastTimer;
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+}
+// In the car the app provides window.Z. In a browser this stand-in only says what would open.
+const Z = window.Z || {
+  carplay: function () { toast('No carro: abre o ZLINK com o CarPlay'); },
+  maps: function () { toast('No carro: abre o app de mapas'); },
+  music: function () { toast('No carro: abre o app de música'); },
+  apps: function () { toast('No carro: abre a lista de apps'); },
+  settings: function () { toast('No carro: abre os ajustes'); },
+  media: function () { toast('No carro: controla o que estiver tocando'); },
+  choose: function () { toast('No carro: troca o app desse botão'); },
+  gps: function () { return true; },
+  askGps: function () {},
+  autoCarPlay: function () { return false; },
+  splash: function () { return true; }
+};
+const state = { view: 'garage', angle: store.get('angle', 1), tab: 'parts', url: null, error: '', rolling: false };
+
+function layout() {
+  const w = app.clientWidth, h = app.clientHeight;
+  app.classList.toggle('port', h > w);
+  app.classList.toggle('narrow', w < 600);
+  app.classList.toggle('short', h < 660);
+}
+window.addEventListener('resize', layout);
+
+function show(view) {
+  state.view = view;
+  ['garage', 'video', 'specs', 'mine'].forEach(function (id) { $('#' + id).hidden = id !== view; });
+  $('#nav').hidden = view !== 'garage';
+  paint();
+}
+$$('[data-home]').forEach(function (b) { b.onclick = function () { show('garage'); }; });
+$$('[data-do]').forEach(function (b) { b.onclick = function () { cancelAuto(); Z[b.dataset.do](); }; });
+// Segurar Mapas ou Música troca o app que o botão abre.
+$$('.two [data-do]').forEach(function (b) { b.oncontextmenu = function (e) { e.preventDefault(); Z.choose(b.dataset.do); }; });
+$$('[data-media]').forEach(function (b) { b.onclick = function () { Z.media(b.dataset.media); }; });
+
+/* ---------- car ---------- */
+function setAngle(i) {
+  state.angle = (i + PHOTOS.length) % PHOTOS.length;
+  store.set('angle', state.angle);
+  $('#car').src = PHOTOS[state.angle].src;
+  $('#angle').textContent = PHOTOS[state.angle].name;
+}
+$('#prev').onclick = function () { setAngle(state.angle - 1); };
+$('#next').onclick = function () { setAngle(state.angle + 1); };
+let dragX = null;
+$('#stage').addEventListener('pointerdown', function (e) { if (!e.target.closest('button')) dragX = e.clientX; });
+$('#stage').addEventListener('pointermove', function (e) {
+  if (dragX === null) return;
+  const dx = e.clientX - dragX;
+  if (Math.abs(dx) > 50) { setAngle(state.angle + (dx < 0 ? 1 : -1)); dragX = e.clientX; }
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { $('#stage').addEventListener(n, function () { dragX = null; }); });
+
+/* ---------- three pods ---------- */
+const started = Date.now();
+let watchStart = 0, watchTotal = 0, resetArmed = false;
+function mmss(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+  return h ? h + ':' + String(m).padStart(2, '0') : m + ':' + String(sec).padStart(2, '0');
+}
+function tick() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  $('#clock').textContent = time;
+  $('#pClock').textContent = time.replace(/ .M$/, '');
+  $('#pDay').textContent = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  $('#pOn').textContent = mmss(Date.now() - started);
+  const running = watchStart > 0;
+  $('#pWatch').textContent = mmss(watchTotal + (running ? Date.now() - watchStart : 0));
+  $('#pWatchL').textContent = running ? 'tocar: parar' : resetArmed ? 'tocar: zerar' : 'cronômetro';
+}
+$('#podWatch').onclick = function () {
+  if (watchStart) { watchTotal += Date.now() - watchStart; watchStart = 0; resetArmed = true; }
+  else if (resetArmed) { watchTotal = 0; resetArmed = false; }
+  else watchStart = Date.now();
+  tick();
+};
+setInterval(tick, 500);
+
+/* ---------- local video: picture only while the GPS does not report movement ---------- */
+function paint() {
+  const has = !!state.url;
+  $('#msg').hidden = has;
+  $('#msgText').textContent = state.error || 'Escolha um vídeo guardado neste aparelho.';
+  $('#play').disabled = $('#close').disabled = !has;
+  $('#play').textContent = has && !vid.paused ? 'Pausar' : 'Tocar';
+  $('#miniaudio').hidden = !has;
+  $('#miniaudio').textContent = has && !vid.paused ? 'Pausar áudio' : 'Tocar áudio';
+  $('#rolling').hidden = !state.rolling;
+}
+function release() {
+  vid.pause();
+  vid.removeAttribute('src');
+  vid.load();
+  if (state.url) URL.revokeObjectURL(state.url);
+  state.url = null;
+}
+function fail() {
+  if (!state.url) return;
+  release();
+  state.error = 'Esse arquivo não tocou. Escolha outro (MP4 costuma funcionar).';
+  paint();
+}
+function play() {
+  const p = vid.play();
+  if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotSupportedError') fail(); else paint(); });
+}
+$$('[data-pick]').forEach(function (input) {
+  input.onchange = function () {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    release();
+    state.error = '';
+    state.url = URL.createObjectURL(file);
+    vid.src = state.url;
+    paint();
+    play();
+  };
+});
+vid.addEventListener('error', fail);
+['play', 'pause', 'ended'].forEach(function (n) { vid.addEventListener(n, paint); });
+function toggle() { if (!state.url) return; if (vid.paused) play(); else vid.pause(); }
+$('#play').onclick = toggle;
+$('#miniaudio').onclick = toggle;
+$('#close').onclick = function () { release(); state.error = ''; show('garage'); };
+$('#openVideo').onclick = function () {
+  if (!Z.gps()) { toast('Permita a localização: é ela que esconde o vídeo quando o carro anda'); Z.askGps(); return; }
+  if (state.rolling) { toast('Vídeo só com o carro parado'); return; }
+  show('video');
+};
+
+/* ---------- calls coming from the app ---------- */
+window.zSpeed = function (mps) {
+  if (mps > 2.2) state.rolling = true; else if (mps < 0.8) state.rolling = false;
+  if (state.rolling && state.view === 'video') show('garage'); // sound goes on, picture is gone
+  else paint();
+};
+window.zPause = function () { vid.pause(); };
+window.zBack = function () { cancelAuto(); if (state.view !== 'garage') show('garage'); };
+let autoTimer = null;
+function cancelAuto() { clearTimeout(autoTimer); autoTimer = null; $('#auto').hidden = true; }
+window.zAuto = function () {
+  if (!Z.autoCarPlay()) return;
+  cancelAuto();
+  $('#auto').hidden = false;
+  autoTimer = setTimeout(function () { cancelAuto(); Z.carplay(); }, 3500);
+};
+$('#auto').onclick = cancelAuto;
+
+/* ---------- Ficha and Meu Z ---------- */
+$('#openSpecs').onclick = function () { show('specs'); };
+$('#openMine').onclick = function () { show('mine'); paintMine(); };
+const COLORS = [['Azul Z', '#3f68f5', '#10237a'], ['Vermelho pinça', '#e0182f', '#63060f'], ['Laranja painel', '#f26a1b', '#6b2a06']];
+function setColor(i) {
+  document.documentElement.style.setProperty('--acc', COLORS[i][1]);
+  document.documentElement.style.setProperty('--deep', COLORS[i][2]);
+  store.set('color', i);
+}
+function paintMine() {
+  const box = $('#sheet');
+  box.innerHTML = '';
+  $$('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === state.tab); });
+  if (state.tab === 'color') {
+    const grid = document.createElement('div');
+    grid.className = 'colors';
+    COLORS.forEach(function (c, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = store.get('color', 0) === i ? 'on' : '';
+      b.innerHTML = '<i style="background:' + c[1] + '"></i>' + c[0];
+      b.onclick = function () { setColor(i); paintMine(); };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    return;
+  }
+  const key = state.tab, items = store.get(key, []);
+  const form = document.createElement('form');
+  form.className = 'add';
+  form.innerHTML = '<input id="newItem" maxlength="120" autocomplete="off" aria-label="Nova anotação"><button type="submit">Anotar</button>';
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    const text = form.querySelector('input').value.trim();
+    if (!text) return;
+    items.unshift(text);
+    store.set(key, items);
+    paintMine();
+  };
+  box.appendChild(form);
+  if (!items.length) {
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = key === 'parts' ? 'Anote as peças que quer instalar ou já instalou.' : 'Anote o que foi feito no carro e quando.';
+    box.appendChild(p);
+  }
+  items.forEach(function (text, i) {
+    const row = document.createElement('div');
+    row.className = 'item';
+    const span = document.createElement('span');
+    span.textContent = text;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = 'Apagar';
+    del.onclick = function () { items.splice(i, 1); store.set(key, items); paintMine(); };
+    row.appendChild(span);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+$$('[data-tab]').forEach(function (b) { b.onclick = function () { state.tab = b.dataset.tab; paintMine(); }; });
+
+setColor(store.get('color', 0));
+setAngle(state.angle);
+if (Z.splash()) $('#splashCar').src = PHOTOS[PHOTOS.length - 1].src; else $('#splash').hidden = true;
+layout();
+show('garage');
+tick();
+setTimeout(function () { $('#splash').hidden = true; window.zAuto(); }, Z.splash() ? 2400 : 300);
+</script>
+</body>
+</html>

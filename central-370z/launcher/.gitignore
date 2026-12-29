@@ -3,3 +3,6 @@ build/
 local.properties
 *.iml
 .idea/
+
+# página gerada com as fotos do carro (repositório público)
+app/src/main/assets/
